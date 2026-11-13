@@ -141,7 +141,7 @@
       "id": "V-2026-004",
       "marque": "Porsche",
       "modele": "911 Carrera",
-      "photo": "https://images.pexels.com/photos/94272/pexels-photo-94272.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+      "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Porsche_992_Carrera_S_coupe_IMG_5838.jpg?width=1400",
       "prix": 589000,
       "annee": 2024,
       "carburant": "Essence",
@@ -182,7 +182,7 @@
         }
       ],
       "photos": [
-        "https://images.pexels.com/photos/94272/pexels-photo-94272.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+        "https://commons.wikimedia.org/wiki/Special:FilePath/Porsche_992_Carrera_S_coupe_IMG_5838.jpg?width=1400",
         "https://images.pexels.com/photos/36742939/pexels-photo-36742939.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900"
       ]
     },

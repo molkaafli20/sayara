@@ -5,6 +5,10 @@ const img = (id: string) =>
 
 const INTERIOR = img('36742939');
 
+/** Porsche 911 (992) Carrera S — photo Alexander Migl, CC BY-SA 4.0, via Wikimedia Commons */
+const PORSCHE_911 =
+  'https://commons.wikimedia.org/wiki/Special:FilePath/Porsche_992_Carrera_S_coupe_IMG_5838.jpg?width=1400';
+
 export const SHOWROOM_IMAGE = img('18108314');
 export const EDITORIAL_NEW = img('10987310');
 export const EDITORIAL_USED = img('20695288');
@@ -112,7 +116,7 @@ export const seedVoitures: Voiture[] = [
     id: 'V-2026-004',
     marque: 'Porsche',
     modele: '911 Carrera',
-    photo: img('94272'),
+    photo: PORSCHE_911,
     prix: 589000,
     annee: 2024,
     carburant: 'Essence',
@@ -133,7 +137,7 @@ export const seedVoitures: Voiture[] = [
       { nom: "Jantes 20/21' Carrera S", prix: 2800, inclus: true },
       { nom: 'Toit ouvrant', prix: 2400, inclus: false },
     ],
-    photos: [img('94272'), INTERIOR],
+    photos: [PORSCHE_911, INTERIOR],
   },
   {
     id: 'V-2026-005',
