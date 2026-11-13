@@ -1,0 +1,241 @@
+<section class="about-hero">
+  <div class="shell about-hero-grid">
+    <div class="about-hero-copy">
+      <span class="eyebrow">Notre maison, notre exigence</span>
+      <h1 class="page-title">
+        L’automobile,
+        <br />
+        <em>avec âme.</em>
+      </h1>
+      <p>
+        SAYARA.TN est un showroom automobile tunisien né d’une idée simple : l’achat d’une
+        voiture mérite le même soin qu’une belle rencontre. Nous sélectionnons quelques
+        modèles, nous les connaissons de bout en bout, et nous prenons le temps de vous
+        écouter avant de vous orienter.
+      </p>
+      <div class="hero-actions" style="padding-top: 0">
+        <a class="btn" routerLink="/voitures">
+          Découvrir la collection <svg lucideIcon="arrow-right" [size]="14" [strokeWidth]="1.7"></svg>
+        </a>
+        <a class="btn btn-outline" routerLink="/demande-essai">
+          <svg lucideIcon="calendar-days" [size]="14" [strokeWidth]="1.6"></svg> Prendre rendez-vous
+        </a>
+      </div>
+      <div class="hero-trust" style="padding-top: 20px">
+        <span class="hero-trust-item">
+          <svg lucideIcon="map-pin" [size]="13" [strokeWidth]="1.5"></svg> Les Berges du Lac, Tunis
+        </span>
+        <span class="hero-trust-item">
+          <svg lucideIcon="award" [size]="13" [strokeWidth]="1.5"></svg> 15 années d’expérience
+        </span>
+      </div>
+    </div>
+
+    <div class="about-hero-image">
+      <span class="about-image-frame" aria-hidden="true"></span>
+      <img [src]="showroomImage" alt="Le showroom SAYARA.TN aux Berges du Lac" />
+      <div class="about-image-label">
+        <div>
+          <strong>Le salon SAYARA</strong>
+          <span>Berges du Lac · Tunis</span>
+        </div>
+        <span>Depuis 2011</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <div class="story-grid">
+      <div class="story-copy">
+        <span class="eyebrow">Notre histoire</span>
+        <h2 class="section-title">
+          Une sélection courte.
+          <br />
+          <em>Une confiance longue.</em>
+        </h2>
+        <p>
+          Nous n’avons jamais cherché à aligner le plus grand nombre de voitures. Nous
+          préférons connaître chaque véhicule, son historique et son propriétaire, afin de
+          ne présenter que ce que nous recommanderions à nos proches.
+        </p>
+        <p>
+          Chaque voiture qui entre au showroom passe entre les mains de nos techniciens
+          partenaires. Carrosserie, mécanique, électronique, intérieur : 152 points sont
+          contrôlés, documentés et expliqués avant la mise en vente.
+        </p>
+        <div class="divider-gold"></div>
+        <div class="tag-row">
+          <span class="badge badge-outline-gold">Transparence</span>
+          <span class="badge badge-outline-gold">Proximité</span>
+          <span class="badge badge-outline-gold">Exigence</span>
+        </div>
+      </div>
+
+      <div class="timeline">
+        @for (item of timeline; track item.year) {
+          <div class="timeline-item">
+            <span class="timeline-year">{{ item.year }}</span>
+            <h4>{{ item.title }}</h4>
+            <p>{{ item.text }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="shell">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Les autrices du projet</span>
+        <h2 class="section-title">
+          Derrière SAYARA,
+          <br />
+          <em>deux regards complémentaires.</em>
+        </h2>
+      </div>
+      <p class="section-intro">
+        SAYARA.TN a été imaginé et réalisé comme un mini-projet universitaire par deux
+        étudiantes, de la première esquisse de marque jusqu’aux fonctionnalités
+        d’administration.
+      </p>
+    </div>
+
+    <div class="authors-grid">
+      @for (author of authors; track author.name) {
+        <article class="author-card">
+          <span class="monogram" aria-hidden="true">{{ author.initials }}</span>
+          <div>
+            <h3 class="author-name">{{ author.name }}</h3>
+            <div class="author-role">{{ author.role }}</div>
+          </div>
+          <p class="author-bio">{{ author.bio }}</p>
+          <div class="author-focus">
+            @for (item of author.focus; track item) {
+              <span>{{ item }}</span>
+            }
+          </div>
+        </article>
+      }
+    </div>
+
+    <div class="project-card" style="margin-top: 22px">
+      <div>
+        <span class="eyebrow no-line">Le projet en bref</span>
+        <h3 style="margin-top: 12px">Une expérience automobile complète.</h3>
+        <p>
+          De la vitrine publique à la gestion du showroom, SAYARA.TN réunit les
+          fonctionnalités essentielles d’une boutique automobile moderne. Le projet a été
+          pensé pour être testé de bout en bout, sur ordinateur comme sur mobile.
+        </p>
+        <div class="tag-row" style="margin-top: 18px">
+          <span class="badge badge-gold">2025 — 2026</span>
+          <span class="badge badge-muted">Mini-projet universitaire</span>
+        </div>
+      </div>
+      <div class="project-features">
+        <span class="project-feature">
+          <svg lucideIcon="shield-check" [size]="13"></svg> Catalogue complet avec photos, prix et disponibilité
+        </span>
+        <span class="project-feature">
+          <svg lucideIcon="gem" [size]="13"></svg> Recherche multicritère et sélection par marque, budget, état
+        </span>
+        <span class="project-feature">
+          <svg lucideIcon="award" [size]="13"></svg> Comparateur de 2 à 3 voitures, ligne par ligne
+        </span>
+        <span class="project-feature">
+          <svg lucideIcon="calendar-days" [size]="13"></svg> Demandes d’essai validées et enregistrées
+        </span>
+        <span class="project-feature">
+          <svg lucideIcon="sparkles" [size]="13"></svg> Espace administrateur protégé et gestion des véhicules
+        </span>
+        <span class="project-feature">
+          <svg lucideIcon="heart" [size]="13"></svg> Design responsive, navigation claire et messages de retour
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Nos engagements</span>
+        <h2 class="section-title">
+          Ce que nous promettons,
+          <br />
+          <em>à chaque clé remise.</em>
+        </h2>
+      </div>
+    </div>
+    <div class="values-grid">
+      <article class="value-card">
+        <span class="value-num">01</span>
+        <svg lucideIcon="shield-check" [size]="19" [strokeWidth]="1.3" class="gold"></svg>
+        <h3>La transparence d’abord</h3>
+        <p>
+          Un prix clair, un historique vérifiable et des options détaillées. Si une
+          question n’a pas de réponse, nous la cherchons avec vous.
+        </p>
+      </article>
+      <article class="value-card">
+        <span class="value-num">02</span>
+        <svg lucideIcon="handshake" [size]="19" [strokeWidth]="1.3" class="gold"></svg>
+        <h3>Un conseil désintéressé</h3>
+        <p>
+          Nous vous orientons vers la voiture qui convient à votre usage et à votre budget,
+          même si elle n’est pas la plus spectaculaire du showroom.
+        </p>
+      </article>
+      <article class="value-card">
+        <span class="value-num">03</span>
+        <svg lucideIcon="shield-check" [size]="19" [strokeWidth]="1.3" class="gold"></svg>
+        <h3>Un suivi dans le temps</h3>
+        <p>
+          De l’essai à l’entretien, en passant par la reprise, notre équipe reste joignable.
+          Une voiture vendue n’est pas une relation terminée.
+        </p>
+      </article>
+    </div>
+
+    <div class="quote-band" style="margin-top: 72px">
+      <div class="arrivals-copy">
+        <span class="eyebrow">Notre conviction</span>
+        <div class="quote-mark" aria-hidden="true">“</div>
+        <p class="quote-text">
+          Une bonne voiture ne se résume pas à des chiffres.
+          <em>C’est un équilibre entre ce que vous vivez et ce que vous pouvez vous offrir.</em>
+        </p>
+        <div class="quote-author">Tasnim Belhassen &amp; Afli Molka — Fondatrices du projet</div>
+      </div>
+      <div class="side-card" style="padding: 34px">
+        <svg lucideIcon="quote" [size]="20" [strokeWidth]="1.2" class="gold"></svg>
+        <h3 style="margin-top: 16px; font-size: 30px">Venez nous rencontrer.</h3>
+        <p style="font-size: 12px">
+          Le showroom vous accueille du lundi au samedi, de 9 h à 19 h. Un café, le temps
+          de regarder les voitures, et aucune obligation d’achat.
+        </p>
+        <div class="purchase-contact" style="margin-top: 20px">
+          <span>
+            <svg lucideIcon="map-pin" [size]="13" [strokeWidth]="1.6"></svg> Rue du Lac Léman, Les Berges du Lac, Tunis
+          </span>
+          <a href="tel:+21671000000">
+            <svg lucideIcon="phone" [size]="13" [strokeWidth]="1.6"></svg> +216 71 000 000
+          </a>
+        </div>
+        <div style="display: flex; gap: 9px; flex-wrap: wrap; margin-top: 20px">
+          <a class="btn" routerLink="/demande-essai">
+            Réserver un essai <svg lucideIcon="arrow-right" [size]="13"></svg>
+          </a>
+          <a class="btn btn-outline" routerLink="/voitures">
+            Voir la collection <svg lucideIcon="chevron-right" [size]="13"></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

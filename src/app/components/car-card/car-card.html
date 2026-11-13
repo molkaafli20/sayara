@@ -1,0 +1,62 @@
+@let v = voiture();
+<article class="car-card" [class.is-compared]="compared()">
+  <div class="car-media">
+    <a [routerLink]="['/voitures', v.id]" [attr.aria-label]="'Voir le détail de ' + v.marque + ' ' + v.modele">
+      <img [src]="v.photo" [alt]="v.marque + ' ' + v.modele" loading="lazy" />
+    </a>
+    <div class="car-media-badges">
+      <span class="badge" [class.badge-gold]="v.etat === 'Neuve'" [class.badge-glass]="v.etat !== 'Neuve'">
+        {{ v.etat ?? 'Sélection' }}
+      </span>
+      @if (v.categorie) {
+        <span class="badge">{{ v.categorie }}</span>
+      }
+    </div>
+    <button
+      type="button"
+      class="compare-toggle"
+      [class.active]="compared()"
+      (click)="toggleCompare()"
+      [attr.aria-pressed]="compared()"
+      [attr.aria-label]="compared() ? 'Retirer du comparateur' : 'Ajouter au comparateur'"
+      [title]="compared() ? 'Retirer du comparateur' : 'Ajouter au comparateur'"
+    >
+      <svg lucideIcon="columns-3" [size]="14" [strokeWidth]="1.6"></svg>
+    </button>
+    @if (!v.disponible) {
+      <span class="badge badge-red car-media-unavailable"><span class="status-dot"></span> Réservée</span>
+    }
+  </div>
+
+  <div class="car-body">
+    <div>
+      <div class="car-kicker">{{ v.marque }}</div>
+      <h3 class="car-name">
+        <a [routerLink]="['/voitures', v.id]">{{ v.modele }}</a>
+      </h3>
+      <div class="car-subline">
+        {{ v.annee }} · {{ v.transmission ?? 'Automatique' }} · {{ v.couleur ?? 'Configuration exclusive' }}
+      </div>
+    </div>
+
+    <div class="car-specs">
+      <span class="car-spec"><svg lucideIcon="fuel" [size]="11" [strokeWidth]="1.6"></svg> {{ v.carburant }}</span>
+      <span class="car-spec"><svg lucideIcon="gauge" [size]="11" [strokeWidth]="1.6"></svg> {{ v.kilometrage | km }}</span>
+      <span class="car-spec"><svg lucideIcon="calendar" [size]="11" [strokeWidth]="1.6"></svg> {{ v.annee }}</span>
+    </div>
+
+    <div class="car-footer">
+      <div>
+        <div class="car-price price-text">{{ v.prix | prix }}</div>
+        <div class="car-month">ou {{ v.prix | mensualite | prix }} / mois*</div>
+      </div>
+      <a
+        class="car-cta"
+        [routerLink]="['/voitures', v.id]"
+        [attr.aria-label]="'Découvrir ' + v.marque + ' ' + v.modele"
+      >
+        <svg lucideIcon="arrow-up-right" [size]="16" [strokeWidth]="1.5"></svg>
+      </a>
+    </div>
+  </div>
+</article>

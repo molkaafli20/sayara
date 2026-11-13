@@ -1,0 +1,181 @@
+<div class="admin-page-head">
+  <div>
+    <span class="eyebrow">Relation client</span>
+    <h1 style="margin-top: 10px">Demandes d’essai</h1>
+    <p>Consultez, filtrez et suivez le statut des demandes reçues depuis le site.</p>
+  </div>
+  <div style="display: flex; gap: 9px; flex-wrap: wrap">
+    <span class="admin-date">
+      <svg lucideIcon="clipboard-list" [size]="13" [strokeWidth]="1.6"></svg> {{ counts().total }} demande(s)
+    </span>
+    <button type="button" class="btn btn-outline btn-sm" (click)="exportCsv()" [disabled]="filtered().length === 0">
+      <svg lucideIcon="download" [size]="12" [strokeWidth]="1.6"></svg>
+      Exporter CSV
+    </button>
+  </div>
+</div>
+
+<div class="info-strip" style="margin-bottom: 18px">
+  <span style="display: flex; gap: 17px; align-items: center; flex-wrap: wrap">
+    <span style="color: var(--amber)">● {{ counts().pending }} en attente</span>
+    <span style="color: var(--green)">● {{ counts().confirmed }} confirmée(s)</span>
+    <span style="color: var(--red)">● {{ counts().refused }} refusée(s)</span>
+  </span>
+  <span class="muted">Une demande doit être traitée sous 24 h.</span>
+</div>
+
+<section class="admin-panel">
+  <div class="table-toolbar">
+    <div class="table-toolbar-left">
+      <div class="table-search">
+        <svg lucideIcon="search" [size]="13" [strokeWidth]="1.6"></svg>
+        <input
+          type="search"
+          [(ngModel)]="search"
+          placeholder="Rechercher un client, un véhicule, un ID…"
+          aria-label="Rechercher une demande d’essai"
+        />
+      </div>
+      <select class="table-filter" [(ngModel)]="filterStatut" aria-label="Filtrer par statut">
+        <option value="">Tous les statuts</option>
+        @for (statut of statuts; track statut) {
+          <option [value]="statut">{{ statut }}</option>
+        }
+      </select>
+      <select class="table-filter" [(ngModel)]="filterVoiture" aria-label="Filtrer par véhicule">
+        <option value="">Tous les véhicules</option>
+        @for (voiture of voitures(); track voiture.id) {
+          <option [value]="voiture.id">{{ voiture.marque }} {{ voiture.modele }}</option>
+        }
+      </select>
+      <span class="toolbar-count">{{ filtered().length }} résultat(s)</span>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    @if (filtered().length === 0) {
+      <div class="table-empty">
+        <svg lucideIcon="clipboard-list" [size]="26" [strokeWidth]="1.2"></svg>
+        <strong style="color: var(--ivory)">Aucune demande trouvée</strong>
+        <span>Modifiez les filtres ou attendez une nouvelle demande depuis le site.</span>
+      </div>
+    } @else {
+      <table class="data-table" style="min-width: 980px">
+        <thead>
+          <tr>
+            <th>Demande</th>
+            <th>Client</th>
+            <th>Contact</th>
+            <th>Véhicule</th>
+            <th>Date souhaitée</th>
+            <th>Statut</th>
+            <th style="text-align: right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of filtered(); track row.demande.id) {
+            @let demande = row.demande;
+            @let car = row.car;
+            <tr>
+              <td>
+                <span class="price-text" style="color: var(--gold-light)">{{ demande.id }}</span>
+                <div style="color: var(--muted); font-size: 8px; margin-top: 3px">
+                  {{ demande.createdAt ? (demande.createdAt | dateFr) : '—' }}
+                </div>
+              </td>
+              <td>
+                <div class="request-contact">
+                  <strong>{{ demande.nom }}</strong>
+                  <span>{{ demande.email ?? 'Email non renseigné' }}</span>
+                  @if (demande.message) {
+                    <span
+                      style="color: var(--muted); font-style: italic; margin-top: 3px; max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"
+                      [title]="demande.message"
+                    >
+                      « {{ demande.message }} »
+                    </span>
+                  }
+                </div>
+              </td>
+              <td>
+                <div style="display: flex; flex-direction: column; gap: 4px">
+                  <a [href]="phoneHref(demande.telephone)" class="phone-link">
+                    <svg lucideIcon="phone" [size]="10"></svg> {{ demande.telephone }}
+                  </a>
+                  @if (demande.email) {
+                    <a [href]="'mailto:' + demande.email" class="phone-link">
+                      <svg lucideIcon="mail" [size]="10"></svg> Écrire
+                    </a>
+                  }
+                </div>
+              </td>
+              <td>
+                <div class="car-cell">
+                  <span class="car-cell-thumb" style="width: 45px; height: 32px">
+                    <img [src]="car?.photo ?? heroImage" alt="" (error)="onImageError($event)" />
+                  </span>
+                  <div class="car-cell-copy">
+                    <strong>{{ car ? car.marque + ' ' + car.modele : 'Véhicule supprimé' }}</strong>
+                    <span>{{ demande.voitureId }}</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span style="display: inline-flex; align-items: center; gap: 5px; white-space: nowrap">
+                  <svg lucideIcon="calendar-days" [size]="10" style="color: var(--gold)"></svg>
+                  {{ demande.dateSouhaitee | dateFr }}
+                </span>
+              </td>
+              <td>
+                <select
+                  class="status-select"
+                  [class]="statusClass(demande.statut)"
+                  [ngModel]="demande.statut"
+                  (ngModelChange)="changeStatus(demande, $event)"
+                  [attr.aria-label]="'Modifier le statut de la demande ' + demande.id"
+                >
+                  @for (statut of statuts; track statut) {
+                    <option [value]="statut">{{ statut }}</option>
+                  }
+                </select>
+              </td>
+              <td>
+                <div class="table-actions">
+                  <button
+                    type="button"
+                    class="table-icon-btn danger"
+                    (click)="toDelete.set(demande)"
+                    [attr.aria-label]="'Supprimer la demande ' + demande.id"
+                    title="Supprimer la demande"
+                  >
+                    <svg lucideIcon="trash-2" [size]="12" [strokeWidth]="1.6"></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+  <div class="table-foot">
+    <span>Statut : en attente → confirmée / refusée · enregistrement immédiat</span>
+    <span>{{ counts().pending }} action(s) en attente</span>
+  </div>
+</section>
+
+@if (toDelete(); as demande) {
+  <app-modal title="Supprimer cette demande ?" subtitle="Cette action est définitive." size="sm" (closed)="toDelete.set(null)">
+    <p class="modal-confirm-copy">
+      La demande de <strong>{{ demande.nom }}</strong> pour le véhicule
+      <strong>{{ toDeleteModel() }}</strong>
+      sera définitivement supprimée du suivi.
+    </p>
+    <ng-container modal-footer>
+      <button type="button" class="btn btn-outline btn-sm" (click)="toDelete.set(null)">Annuler</button>
+      <button type="button" class="btn btn-danger btn-sm" (click)="confirmDelete()">
+        <svg lucideIcon="trash-2" [size]="12"></svg> Supprimer la demande
+      </button>
+    </ng-container>
+  </app-modal>
+}

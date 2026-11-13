@@ -1,0 +1,98 @@
+<footer class="site-footer">
+  <div class="shell">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <app-logo />
+        <p>
+          Un showroom automobile tunisien dédié aux véhicules d’exception. Chaque voiture est
+          sélectionnée, contrôlée et préparée avec la même exigence : celle du détail.
+        </p>
+        <div class="socials" aria-label="Réseaux sociaux">
+          <a class="social-link" href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram">
+            <svg lucideIcon="camera" [size]="13" [strokeWidth]="1.6"></svg>
+          </a>
+          <a class="social-link" href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook">
+            <svg lucideIcon="globe" [size]="13" [strokeWidth]="1.6"></svg>
+          </a>
+          <a class="social-link" href="https://www.linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn">
+            <svg lucideIcon="at-sign" [size]="13" [strokeWidth]="1.6"></svg>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Explorer</div>
+        <div class="footer-links">
+          @for (link of links; track link.label) {
+            <a [routerLink]="link.to" [queryParams]="link.query">{{ link.label }}</a>
+          }
+        </div>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Le showroom</div>
+        <div class="footer-links">
+          @for (link of showroomLinks; track link.label) {
+            <a [routerLink]="link.to">{{ link.label }}</a>
+          }
+          <a [routerLink]="adminLink()">Espace administrateur</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Nous joindre</div>
+        <div class="footer-contact">
+          <div class="footer-contact-item">
+            <svg lucideIcon="map-pin" [size]="13" [strokeWidth]="1.5"></svg>
+            <span>Rue du Lac Léman, Les Berges du Lac<br />1053 Tunis, Tunisie</span>
+          </div>
+          <div class="footer-contact-item">
+            <svg lucideIcon="phone" [size]="13" [strokeWidth]="1.5"></svg>
+            <a href="tel:+21671000000">+216 71 000 000</a>
+          </div>
+          <div class="footer-contact-item">
+            <svg lucideIcon="mail" [size]="13" [strokeWidth]="1.5"></svg>
+            <a href="mailto:bonjour@sayara.tn">bonjour&#64;sayara.tn</a>
+          </div>
+          <div class="footer-contact-item">
+            <svg lucideIcon="clock-3" [size]="13" [strokeWidth]="1.5"></svg>
+            <span>Lun — Sam · 9h00 à 19h00</span>
+          </div>
+        </div>
+
+        <form class="footer-newsletter" (ngSubmit)="subscribe()" novalidate>
+          <label class="footer-col-title" for="footer-email" style="margin-bottom: 0">
+            Nos arrivées en avant-première
+          </label>
+          <div class="footer-form">
+            <input
+              id="footer-email"
+              name="email"
+              type="email"
+              placeholder="Votre adresse email"
+              [ngModel]="email()"
+              (ngModelChange)="onEmailChange($event)"
+              [attr.aria-invalid]="!!error()"
+              [attr.aria-describedby]="error() ? 'footer-email-error' : null"
+            />
+            <button type="submit" aria-label="S’inscrire à la newsletter">
+              <svg lucideIcon="arrow-right" [size]="15" [strokeWidth]="1.6"></svg>
+            </button>
+          </div>
+          @if (error()) {
+            <span id="footer-email-error" class="footer-form-error" role="alert">{{ error() }}</span>
+          }
+        </form>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© {{ year }} SAYARA.TN · Tous droits réservés</span>
+      <div class="footer-bottom-links">
+        <span class="footer-made">Mini-projet universitaire — Belhassen &amp; Afli</span>
+        <a [routerLink]="adminLink()">Administration</a>
+        <a href="mailto:bonjour@sayara.tn">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,242 @@
+<section class="page-hero">
+  <div class="shell">
+    <nav class="breadcrumbs" aria-label="Fil d’Ariane">
+      <a routerLink="/home">Accueil</a>
+      <svg lucideIcon="chevron-right" [size]="10"></svg>
+      <span>Comparateur</span>
+    </nav>
+    <div class="page-hero-flex">
+      <div>
+        <span class="eyebrow">Décision éclairée</span>
+        <h1 class="page-title" style="margin-top: 16px">Comparez <em>l’essentiel.</em></h1>
+        <p class="page-lead">
+          Prix, année, carburant, kilométrage et équipements : visualisez les différences
+          entre deux ou trois voitures avant de prendre votre décision.
+        </p>
+      </div>
+      <div class="page-hero-side">
+        <svg lucideIcon="columns-3" [size]="20" [strokeWidth]="1.2" style="color: var(--gold)"></svg>
+        <span>Comparaison de 2 à 3 véhicules</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="shell">
+    <div class="compare-toolbar">
+      @for (index of slotIndexes; track index) {
+        <div class="compare-slot">
+          <label class="compare-slot-label" [for]="'compare-slot-' + index">
+            Véhicule {{ index + 1 }} {{ index > 1 ? '· facultatif' : '' }}
+          </label>
+          <select
+            [id]="'compare-slot-' + index"
+            class="select"
+            [ngModel]="slots()[index]"
+            (ngModelChange)="updateSlot(index, $event)"
+          >
+            <option value="">Sélectionner une voiture</option>
+            @for (voiture of voitures(); track voiture.id) {
+              <option [value]="voiture.id" [disabled]="isTakenElsewhere(voiture.id, index)">
+                {{ voiture.marque }} {{ voiture.modele }} — {{ voiture.prix | prix }}
+              </option>
+            }
+          </select>
+        </div>
+      }
+    </div>
+
+    @if (selected().length >= 2) {
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <caption class="sr-only">Comparaison détaillée de {{ selected().length }} véhicules SAYARA</caption>
+          <thead>
+            <tr>
+              <th scope="col"><span class="eyebrow no-line">Caractéristiques</span></th>
+              @for (car of selected(); track car.id) {
+                <th scope="col">
+                  <div class="compare-car-image">
+                    <img [src]="car.photo" [alt]="car.marque + ' ' + car.modele" />
+                    <button
+                      type="button"
+                      class="compare-remove"
+                      (click)="removeCar(car.id)"
+                      [attr.aria-label]="'Retirer ' + car.modele + ' du comparateur'"
+                    >
+                      <svg lucideIcon="x" [size]="11"></svg>
+                    </button>
+                  </div>
+                  <div class="compare-car-brand">{{ car.marque }}</div>
+                  <div class="compare-car-name">{{ car.modele }}</div>
+                  <a
+                    class="btn btn-outline btn-sm"
+                    style="margin-top: 11px"
+                    routerLink="/demande-essai"
+                    [queryParams]="{ voiture: car.id }"
+                  >
+                    <svg lucideIcon="calendar-days" [size]="12" [strokeWidth]="1.6"></svg>
+                    Réserver un essai
+                  </a>
+                </th>
+              }
+              @for (empty of emptyColumns(); track empty) {
+                <th scope="col">
+                  <div class="compare-empty-slot">
+                    <svg
+                      lucideIcon="columns-3"
+                      [size]="18"
+                      [strokeWidth]="1.1"
+                      style="margin: 0 auto 7px; color: var(--gold)"
+                    ></svg>
+                    Emplacement libre
+                    <br />
+                    Sélectionnez un véhicule ci-dessus.
+                  </div>
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows; track row.key) {
+              <tr>
+                <th scope="row">{{ row.label }}</th>
+                @for (car of selected(); track car.id) {
+                  <td>
+                    @switch (row.key) {
+                      @case ('prix') {
+                        <span class="compare-price"
+                          >{{ car.prix | prix
+                          }}@if (car.id === cheapest()) {<span class="badge badge-green" style="margin-left: 7px"
+                              >Meilleur prix</span
+                            >}</span
+                        >
+                      }
+                      @case ('mensualite') {
+                        <span>{{ car.prix | mensualite | prix }} / mois*</span>
+                      }
+                      @case ('annee') {
+                        <span
+                          >{{ car.annee
+                          }}@if (car.id === recent()) {<span class="badge badge-amber" style="margin-left: 7px"
+                              >Plus récente</span
+                            >}</span
+                        >
+                      }
+                      @case ('carburant') { <span>{{ car.carburant }}</span> }
+                      @case ('etat') { <span>{{ car.etat ?? '—' }}</span> }
+                      @case ('km') { <span>{{ car.kilometrage | km }}</span> }
+                      @case ('transmission') { <span>{{ car.transmission ?? 'Automatique' }}</span> }
+                      @case ('puissance') { <span>{{ car.puissance ?? '—' }} ch</span> }
+                      @case ('categorie') { <span>{{ car.categorie ?? '—' }}</span> }
+                      @case ('couleur') { <span>{{ car.couleur ?? '—' }}</span> }
+                      @case ('dispo') {
+                        <span class="badge" [class.badge-green]="car.disponible" [class.badge-red]="!car.disponible">
+                          <span class="status-dot"></span> {{ car.disponible ? 'Disponible' : 'Réservée' }}
+                        </span>
+                      }
+                      @case ('arrivage') { <span>{{ car.dateArrivage | dateFr }}</span> }
+                      @case ('reference') { <span class="price-text">{{ car.id }}</span> }
+                      @case ('inclus') {
+                        <div class="compare-options-list">
+                          @for (option of includedOptions(car); track option.nom) {
+                            <span><svg lucideIcon="check" [size]="11" [strokeWidth]="2"></svg> {{ option.nom }}</span>
+                          } @empty {
+                            <span>—</span>
+                          }
+                        </div>
+                      }
+                      @case ('extras') {
+                        <div class="compare-options-list">
+                          @for (option of extraOptions(car); track option.nom) {
+                            <span>
+                              <svg lucideIcon="circle-plus" [size]="11" [strokeWidth]="1.8"></svg>
+                              {{ option.nom }} · +{{ option.prix | prix }}
+                            </span>
+                          } @empty {
+                            <span>—</span>
+                          }
+                        </div>
+                      }
+                      @case ('description') {
+                        <span style="color: var(--muted); line-height: 1.8">{{ car.description }}</span>
+                      }
+                    }
+                  </td>
+                }
+                @for (empty of emptyColumns(); track empty) {
+                  <td>—</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="compare-foot">
+        <span class="compare-note">
+          <svg lucideIcon="info" [size]="14" [strokeWidth]="1.6" style="color: var(--gold)"></svg>
+          Les équipements et options sont détaillés dans chaque fiche véhicule. * Financement indicatif.
+        </span>
+        <div class="admin-quick-actions">
+          <button type="button" class="btn btn-outline btn-sm" (click)="resetSlots()">
+            <svg lucideIcon="rotate-ccw" [size]="12" [strokeWidth]="1.6"></svg>
+            Réinitialiser
+          </button>
+          <a class="btn btn-sm" routerLink="/demande-essai" [queryParams]="{ voiture: selected()[0].id }">
+            Demander un essai <svg lucideIcon="arrow-right" [size]="13"></svg>
+          </a>
+        </div>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <svg lucideIcon="columns-3" [size]="30" [strokeWidth]="1.1"></svg>
+        <h3>Sélectionnez au moins deux voitures</h3>
+        <p>
+          Utilisez les listes ci-dessus pour composer votre comparaison. Vous pouvez
+          comparer simultanément jusqu’à trois véhicules.
+        </p>
+        <a class="btn btn-outline" routerLink="/voitures">Choisir dans la collection</a>
+      </div>
+    }
+
+    <div class="admin-grid-2" style="margin-top: 28px">
+      <div class="side-card">
+        <h3>Comment choisir ?</h3>
+        <p>
+          Le prix d’achat n’est qu’un point de départ. Tenez compte du coût d’usage
+          (carburant, assurance, entretien), de la valeur de reprise future et du confort
+          dont vous avez réellement besoin au quotidien.
+        </p>
+        <div class="side-list">
+          <span class="side-list-item">
+            <svg lucideIcon="check" [size]="12"></svg> Une voiture neuve offre la garantie constructeur et les
+            dernières technologies.
+          </span>
+          <span class="side-list-item">
+            <svg lucideIcon="check" [size]="12"></svg> Une occasion certifiée SAYARA est contrôlée sur 152 points
+            et garantie 12 mois.
+          </span>
+          <span class="side-list-item">
+            <svg lucideIcon="check" [size]="12"></svg> Le financement peut préserver votre trésorerie : demandez
+            une simulation.
+          </span>
+        </div>
+      </div>
+      <div class="side-card">
+        <h3>Un conseiller vous accompagne</h3>
+        <p>
+          Vous hésitez entre deux modèles ? Notre équipe peut organiser un essai comparatif
+          et vous présenter les coûts réels d’utilisation.
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 9px; margin-top: 16px">
+          <a href="tel:+21671000000" class="btn btn-outline btn-block">
+            <svg lucideIcon="calendar-days" [size]="14" [strokeWidth]="1.6"></svg>
+            +216 71 000 000
+          </a>
+          <a class="btn btn-block" routerLink="/demande-essai">Prendre rendez-vous</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

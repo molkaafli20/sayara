@@ -1,0 +1,393 @@
+<section class="hero">
+  <div class="hero-grid-lines" aria-hidden="true"></div>
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="shell">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="hero-eyebrow">
+          <span>Showroom automobile</span>
+          <span class="dot"></span>
+          <span>Tunis, Tunisie</span>
+        </div>
+        <h1>
+          Trouvez la voiture
+          <em>qui vous ressemble.</em>
+        </h1>
+        <p class="hero-sub">
+          Neuves ou d’occasion, nos automobiles sont sélectionnées avec exigence,
+          inspectées sur 152 points et livrées partout en Tunisie. Une expérience
+          d’achat aussi soignée que les voitures que nous vous confions.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-lg" routerLink="/voitures">
+            Découvrir nos voitures
+            <svg lucideIcon="arrow-right" [size]="15" [strokeWidth]="1.7"></svg>
+          </a>
+          <a class="btn btn-outline btn-lg" routerLink="/comparateur">Comparer les voitures</a>
+        </div>
+        <div class="hero-trust">
+          <span class="hero-trust-item">
+            <svg lucideIcon="shield-check" [size]="14" [strokeWidth]="1.5"></svg> Garantie 12 mois incluse
+          </span>
+          <span class="hero-trust-item">
+            <svg lucideIcon="badge-check" [size]="14" [strokeWidth]="1.5"></svg> 152 points contrôlés
+          </span>
+          <span class="hero-trust-item">
+            <svg lucideIcon="handshake" [size]="14" [strokeWidth]="1.5"></svg> Reprise de votre véhicule
+          </span>
+        </div>
+      </div>
+
+      <div class="hero-visual" (mousemove)="onTilt($event)" (mouseleave)="resetTilt()">
+        <div class="hero-float-card top">
+          <span class="hero-float-icon">
+            <svg lucideIcon="shield-check" [size]="16" [strokeWidth]="1.5"></svg>
+          </span>
+          <div>
+            <strong>Inspection SAYARA</strong>
+            <span>152 points certifiés</span>
+          </div>
+        </div>
+
+        <div class="hero-art" [style.--rx]="tilt().x + 'deg'" [style.--ry]="tilt().y + 'deg'">
+          <div class="hero-art-frame" aria-hidden="true"></div>
+          <a class="hero-art-window" routerLink="/voitures" aria-label="Découvrir la collection SAYARA">
+            <img
+              [src]="heroImage"
+              alt="Coupé grand tourisme de luxe exposé dans le showroom SAYARA"
+              (error)="onHeroError($event)"
+            />
+            <div class="hero-art-caption">
+              <div>
+                <div class="caption-name">L’excellence, en mouvement.</div>
+                <div class="caption-meta">Sélection SAYARA · Édition Tunis 2026</div>
+              </div>
+              <span class="caption-price">Sur demande</span>
+            </div>
+          </a>
+        </div>
+
+        <div class="hero-float-card bottom">
+          <span class="hero-float-icon">
+            <svg lucideIcon="sparkles" [size]="15" [strokeWidth]="1.5"></svg>
+          </span>
+          <div>
+            <strong>Sélection certifiée</strong>
+            <span>Financement sur mesure</span>
+          </div>
+        </div>
+
+        <div class="hero-vertical" aria-hidden="true">Collection 2026 — Édition Tunis</div>
+      </div>
+    </div>
+
+    <div class="hero-foot">
+      <a class="hero-scroll" routerLink="/voitures">
+        <span class="scroll-line"></span>
+        Explorer la collection
+      </a>
+      <div class="hero-foot-meta">
+        <div class="hero-foot-stat">
+          <strong>152</strong>
+          <span>Points de contrôle</span>
+        </div>
+        <div class="hero-foot-divider"></div>
+        <div class="hero-foot-stat">
+          <strong>12 mois</strong>
+          <span>Garantie mécanique</span>
+        </div>
+        <div class="hero-foot-divider"></div>
+        <div class="hero-foot-stat">
+          <strong>24h</strong>
+          <span>Mise en relation</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="brand-strip" aria-label="Marques disponibles chez SAYARA.TN">
+  <div class="brand-marquee">
+    <div class="brand-track">
+      @for (brand of brands; track brand) {
+        <a class="brand-logo" routerLink="/voitures" [queryParams]="{ marque: brand }">{{ brand }}</a>
+      }
+    </div>
+    <div class="brand-track" aria-hidden="true">
+      @for (brand of brands; track brand) {
+        <span class="brand-logo">{{ brand }}</span>
+      }
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="shell">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Voitures populaires · La sélection du moment</span>
+        <h2 class="section-title">
+          Des voitures choisies,
+          <br />
+          <em>pas simplement disponibles.</em>
+        </h2>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 18px">
+        <div class="chips-row" role="group" aria-label="Filtrer la sélection">
+          @for (item of filters; track item) {
+            <button
+              type="button"
+              class="chip"
+              [class.active]="filter() === item"
+              [attr.aria-pressed]="filter() === item"
+              (click)="filter.set(item)"
+            >
+              {{ filterLabel(item) }}
+            </button>
+          }
+        </div>
+        <a class="link-arrow" routerLink="/voitures">
+          Voir la collection
+          <svg lucideIcon="arrow-right" [size]="14" [strokeWidth]="1.6"></svg>
+        </a>
+      </div>
+    </div>
+
+    @if (selection().length > 0) {
+      <div class="car-grid">
+        @for (voiture of selection(); track voiture.id) {
+          <app-car-card [voiture]="voiture" />
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        <h3>Aucun véhicule dans cette sélection</h3>
+        <p>Explorez l’ensemble de la collection pour trouver votre prochaine voiture.</p>
+        <a class="btn btn-outline" routerLink="/voitures">Voir toutes les voitures</a>
+      </div>
+    }
+
+    <p class="muted" style="font-size: 9px; margin-top: 18px">
+      * Financement indicatif sur 60 mois après 20 % d’apport. Sous réserve d’acceptation du dossier.
+    </p>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="shell">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Deux façons de choisir</span>
+        <h2 class="section-title">
+          Neuve ou d’occasion,
+          <br />
+          <em>la même exigence.</em>
+        </h2>
+      </div>
+      <p class="section-intro">
+        Nous croyons qu’un bon achat automobile commence par une totale transparence sur
+        l’état, l’historique et la valeur du véhicule.
+      </p>
+    </div>
+
+    <div class="editorial-grid">
+      <article class="editorial-card">
+        <img [src]="editorialNew" alt="Voiture neuve dans un environnement urbain" loading="lazy" />
+        <div class="editorial-content">
+          <span class="badge badge-gold">Voitures neuves</span>
+          <h3>Le neuf, sans compromis.</h3>
+          <p>
+            Des modèles récents, zéro kilomètre et disponibles immédiatement. Garantie
+            constructeur, configuration à la demande et livraison soignée.
+          </p>
+          <a class="editorial-link" routerLink="/voitures" [queryParams]="{ etat: 'Neuve' }">
+            Explorer les voitures neuves <svg lucideIcon="arrow-right" [size]="14" [strokeWidth]="1.6"></svg>
+          </a>
+        </div>
+      </article>
+
+      <article class="editorial-card">
+        <img [src]="editorialUsed" alt="Voiture d'occasion premium" loading="lazy" />
+        <div class="editorial-content">
+          <span class="badge">Voitures d’occasion</span>
+          <h3>L’occasion, certifiée.</h3>
+          <p>
+            Historique vérifié, contrôle mécanique complet et garantie SAYARA de 12 mois.
+            Chaque kilomètre raconte une histoire, nous vérifions qu’elle est belle.
+          </p>
+          <a class="editorial-link" routerLink="/voitures" [queryParams]="{ etat: 'Occasion' }">
+            Voir les occasions <svg lucideIcon="arrow-right" [size]="14" [strokeWidth]="1.6"></svg>
+          </a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <div class="arrivals-layout">
+      <div class="arrivals-copy">
+        <span class="eyebrow">Dernières arrivées</span>
+        <h2 class="section-title">
+          Fraîchement arrivées
+          <br />
+          <em>au showroom.</em>
+        </h2>
+        <p>
+          Notre collection évolue chaque semaine. Découvrez les véhicules qui viennent
+          d’arriver aux Berges du Lac, avant tout le monde.
+        </p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px">
+          <a class="btn btn-outline" routerLink="/voitures">
+            <svg lucideIcon="search" [size]="14" [strokeWidth]="1.6"></svg>
+            Rechercher un modèle
+          </a>
+          <a class="btn btn-ghost" routerLink="/demande-essai">
+            <svg lucideIcon="calendar-days" [size]="14" [strokeWidth]="1.6"></svg>
+            Réserver un essai
+          </a>
+        </div>
+      </div>
+
+      <div class="arrivals-list">
+        @for (voiture of latest(); track voiture.id) {
+          <a class="arrival-row" [routerLink]="['/voitures', voiture.id]">
+            <div class="arrival-thumb">
+              <img [src]="voiture.photo" alt="" loading="lazy" />
+            </div>
+            <div class="arrival-main">
+              <h4>{{ voiture.marque }} {{ voiture.modele }}</h4>
+              <span>{{ voiture.annee }} · {{ voiture.carburant }} · Arrivée {{ voiture.dateArrivage | dateFr }}</span>
+            </div>
+            <div class="arrival-price">
+              <strong>{{ voiture.prix | prix }}</strong>
+              <span>{{ voiture.etat ?? 'Sélection' }}</span>
+            </div>
+            <span class="arrival-arrow" aria-hidden="true">
+              <svg lucideIcon="arrow-up-right" [size]="13" [strokeWidth]="1.5"></svg>
+            </span>
+          </a>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="shell">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">La différence SAYARA</span>
+        <h2 class="section-title">
+          Pourquoi choisir
+          <br />
+          <em>SAYARA.TN ?</em>
+        </h2>
+      </div>
+      <p class="section-intro">
+        Un accompagnement humain, une sélection rigoureuse et des engagements tenus.
+        C’est ainsi que nous construisons la confiance, voiture après voiture.
+      </p>
+    </div>
+
+    <div class="why-grid">
+      <article class="why-card">
+        <span class="why-num">01</span>
+        <span class="why-icon"><svg lucideIcon="search" [size]="17" [strokeWidth]="1.5"></svg></span>
+        <h3>Sélection rigoureuse</h3>
+        <p>
+          Moins de 3 voitures retenues sur 10 examinées. Nos experts écartent tout
+          véhicule dont l’historique ou l’état laisse la moindre place au doute.
+        </p>
+      </article>
+      <article class="why-card">
+        <span class="why-num">02</span>
+        <span class="why-icon"><svg lucideIcon="shield-check" [size]="17" [strokeWidth]="1.5"></svg></span>
+        <h3>Garantie 12 mois</h3>
+        <p>
+          Chaque voiture d’occasion est livrée avec une garantie mécanique SAYARA de
+          douze mois. Une sérénité qui commence le jour de la remise des clés.
+        </p>
+      </article>
+      <article class="why-card">
+        <span class="why-num">03</span>
+        <span class="why-icon"><svg lucideIcon="file-check-2" [size]="17" [strokeWidth]="1.5"></svg></span>
+        <h3>Prix et historique clairs</h3>
+        <p>
+          Kilométrage, provenance, entretiens, options incluses : tout est documenté et
+          partagé avant votre décision. Aucune surprise, jamais.
+        </p>
+      </article>
+      <article class="why-card">
+        <span class="why-num">04</span>
+        <span class="why-icon"><svg lucideIcon="wrench" [size]="17" [strokeWidth]="1.5"></svg></span>
+        <h3>Accompagnement complet</h3>
+        <p>
+          Reprise, financement, assurance et immatriculation : votre conseiller orchestre
+          les démarches pour vous faire gagner un temps précieux.
+        </p>
+      </article>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 13px; margin-top: 38px; margin-bottom: 16px">
+      <span class="eyebrow no-line" style="white-space: nowrap">Statistiques du showroom</span>
+      <span style="flex: 1; height: 1px; background: var(--line)" aria-hidden="true"></span>
+    </div>
+    <div class="stats-band">
+      <div class="stat-item">
+        <strong>15<small>ans</small></strong>
+        <span>D’expertise automobile</span>
+      </div>
+      <div class="stat-item">
+        <strong>1 240</strong>
+        <span>Voitures livrées</span>
+      </div>
+      <div class="stat-item">
+        <strong>98<small>%</small></strong>
+        <span>Clients satisfaits</span>
+      </div>
+      <div class="stat-item">
+        <strong>24<small>h</small></strong>
+        <span>Délai de mise en relation</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <div class="quote-band">
+      <div class="arrivals-copy">
+        <span class="eyebrow">Ils nous ont fait confiance</span>
+        <div class="quote-mark" aria-hidden="true">“</div>
+        <p class="quote-text">
+          J’ai acheté ma première voiture chez SAYARA. L’équipe a pris le temps de
+          comprendre mon quotidien et mon budget, sans jamais me pousser.
+          <em>Je suis repartie avec la bonne voiture, pas la plus chère.</em>
+        </p>
+        <div class="quote-author">Inès T. — Tunis · Mercedes Classe C</div>
+      </div>
+      <div class="cta-band">
+        <div>
+          <span class="eyebrow">Un projet, une conversation</span>
+          <h2>Votre prochaine voiture vous attend.</h2>
+          <p>
+            Prenez rendez-vous avec un conseiller SAYARA pour une visite privée du
+            showroom ou un essai routier personnalisé.
+          </p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn" routerLink="/demande-essai">
+            <svg lucideIcon="calendar-days" [size]="14" [strokeWidth]="1.6"></svg>
+            Réserver un essai
+          </a>
+          <a href="tel:+21671000000" class="btn btn-outline">
+            <svg lucideIcon="phone" [size]="14" [strokeWidth]="1.6"></svg>
+            +216 71 000 000
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

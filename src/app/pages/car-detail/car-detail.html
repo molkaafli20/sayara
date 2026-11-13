@@ -1,0 +1,262 @@
+@if (voiture(); as voiture) {
+  <div class="detail-page">
+    <div class="shell">
+      <div class="detail-breadcrumb">
+        <nav class="breadcrumbs" style="margin-bottom: 0" aria-label="Fil d’Ariane">
+          <a routerLink="/home">Accueil</a>
+          <svg lucideIcon="chevron-right" [size]="10"></svg>
+          <a routerLink="/voitures">Collection</a>
+          <svg lucideIcon="chevron-right" [size]="10"></svg>
+          <span>{{ voiture.marque }} {{ voiture.modele }}</span>
+        </nav>
+        <span class="tag-row">
+          <span class="badge badge-outline-gold">{{ voiture.id }}</span>
+          <span class="badge" [class.badge-gold]="voiture.etat === 'Neuve'" [class.badge-muted]="voiture.etat !== 'Neuve'">
+            {{ voiture.etat ?? 'Sélection' }}
+          </span>
+          <span class="badge" [class.badge-green]="voiture.disponible" [class.badge-red]="!voiture.disponible">
+            <span class="status-dot"></span> {{ voiture.disponible ? 'Disponible' : 'Réservée' }}
+          </span>
+        </span>
+      </div>
+
+      <div class="detail-grid">
+        <div>
+          <div class="gallery-main">
+            <img
+              [src]="currentPhoto()"
+              [alt]="voiture.marque + ' ' + voiture.modele + ' — photo ' + (photoIndex() + 1)"
+              (error)="onPhotoError($event)"
+            />
+            <div class="car-media-badges">
+              <span class="badge badge-glass">{{ voiture.categorie ?? 'Collection' }}</span>
+              <span class="badge badge-gold">Certifiée SAYARA</span>
+            </div>
+          </div>
+          @if (photos().length > 1) {
+            <div class="gallery-thumbs" role="group" aria-label="Galerie photos">
+              @for (photo of photos(); track $index; let index = $index) {
+                <button
+                  type="button"
+                  class="gallery-thumb"
+                  [class.active]="photoIndex() === index"
+                  (click)="photoIndex.set(index)"
+                  [attr.aria-label]="'Afficher la photo ' + (index + 1)"
+                  [attr.aria-pressed]="photoIndex() === index"
+                >
+                  <img [src]="photo" alt="" />
+                </button>
+              }
+            </div>
+          }
+
+          <div class="detail-intro">
+            <div class="detail-kicker">{{ voiture.marque }} · Collection Tunis 2026</div>
+            <h1 class="detail-title">{{ voiture.modele }}</h1>
+            <div class="detail-subtitle">
+              <span>{{ voiture.annee }}</span>
+              <span class="sep">·</span>
+              <span>{{ voiture.kilometrage | km }}</span>
+              <span class="sep">·</span>
+              <span>{{ voiture.carburant }}</span>
+              <span class="sep">·</span>
+              <span>{{ voiture.transmission ?? 'Boîte automatique' }}</span>
+              <span class="sep">·</span>
+              <span>{{ voiture.puissance }} ch</span>
+            </div>
+            <p class="detail-description">{{ voiture.description }}</p>
+          </div>
+
+          <section class="detail-section" aria-labelledby="spec-title">
+            <h2 class="detail-section-title" id="spec-title">Caractéristiques du véhicule</h2>
+            <dl class="spec-grid">
+              <div class="spec-row">
+                <dt><svg lucideIcon="car-front" [size]="12" [strokeWidth]="1.6"></svg> Identifiant</dt>
+                <dd>{{ voiture.id }}</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Marque</dt>
+                <dd>{{ voiture.marque }}</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Modèle</dt>
+                <dd>{{ voiture.modele }}</dd>
+              </div>
+              <div class="spec-row">
+                <dt><svg lucideIcon="calendar-days" [size]="12" [strokeWidth]="1.6"></svg> Année</dt>
+                <dd>{{ voiture.annee }}</dd>
+              </div>
+              <div class="spec-row">
+                <dt><svg lucideIcon="fuel" [size]="12" [strokeWidth]="1.6"></svg> Carburant</dt>
+                <dd>{{ voiture.carburant }}</dd>
+              </div>
+              <div class="spec-row">
+                <dt><svg lucideIcon="gauge" [size]="12" [strokeWidth]="1.6"></svg> Kilométrage</dt>
+                <dd>{{ voiture.kilometrage | km }}</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Transmission</dt>
+                <dd>{{ voiture.transmission ?? 'Automatique' }}</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Puissance</dt>
+                <dd>{{ voiture.puissance }} ch</dd>
+              </div>
+              <div class="spec-row">
+                <dt><svg lucideIcon="palette" [size]="12" [strokeWidth]="1.6"></svg> Teinte</dt>
+                <dd>{{ voiture.couleur ?? 'Sur mesure' }}</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Carrosserie</dt>
+                <dd>{{ voiture.categorie ?? '—' }}</dd>
+              </div>
+              <div class="spec-row">
+                <dt>État</dt>
+                <dd>{{ voiture.etat ?? '—' }}</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Date d’arrivage</dt>
+                <dd>{{ voiture.dateArrivage | dateFr }}</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Disponibilité</dt>
+                <dd [class]="voiture.disponible ? 'available' : 'unavailable'">
+                  {{ voiture.disponible ? 'Disponible immédiatement' : 'Actuellement réservée' }}
+                </dd>
+              </div>
+              <div class="spec-row">
+                <dt>Options</dt>
+                <dd>{{ optionsIncluded().length }} incluses · {{ optionsExtra().length }} en option</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="detail-section" aria-labelledby="options-title">
+            <h2 class="detail-section-title" id="options-title">Équipements &amp; options</h2>
+            <div class="option-list">
+              @for (option of voiture.options; track option.nom) {
+                <div class="option-item">
+                  <span class="option-check" [class.optional]="!option.inclus">
+                    @if (option.inclus) {
+                      <svg lucideIcon="check" [size]="11" [strokeWidth]="2"></svg>
+                    } @else {
+                      <svg lucideIcon="circle-plus" [size]="11" [strokeWidth]="1.8"></svg>
+                    }
+                  </span>
+                  <span class="option-name">{{ option.nom }}</span>
+                  <span class="option-price" [class]="option.inclus ? 'included' : 'extra'">
+                    {{ option.inclus ? 'Inclus' : '+ ' + (option.prix | prix) }}
+                  </span>
+                </div>
+              }
+            </div>
+            @if (optionsExtra().length > 0) {
+              <p class="field-hint" style="margin-top: 13px">
+                Valeur des options supplémentaires : {{ extraValue() | prix }}. Elles peuvent
+                être ajoutées à votre configuration lors de la commande.
+              </p>
+            }
+          </section>
+        </div>
+
+        <aside class="purchase-card" aria-label="Résumé de l’offre">
+          <div class="purchase-head">
+            <div>
+              <div class="purchase-label">Prix de vente TTC</div>
+              <div class="purchase-price price-text">{{ voiture.prix | prix }}</div>
+              <div class="purchase-finance">
+                Soit <strong>{{ voiture.prix | mensualite | prix }} / mois</strong> sur 60 mois*
+              </div>
+            </div>
+            <span class="badge" [class.badge-green]="voiture.disponible" [class.badge-red]="!voiture.disponible">
+              <span class="status-dot"></span> {{ voiture.disponible ? 'Disponible' : 'Réservée' }}
+            </span>
+          </div>
+
+          <div class="purchase-actions">
+            <a class="btn btn-block" routerLink="/demande-essai" [queryParams]="{ voiture: voiture.id }">
+              <svg lucideIcon="calendar-days" [size]="15" [strokeWidth]="1.6"></svg>
+              Demander un essai
+            </a>
+            <button
+              type="button"
+              class="btn btn-outline btn-block"
+              [class.is-selected]="compared()"
+              (click)="toggleCompare()"
+            >
+              <svg lucideIcon="columns-3" [size]="15" [strokeWidth]="1.6"></svg>
+              {{ compared() ? 'Retirer du comparateur' : 'Ajouter au comparateur' }}
+            </button>
+          </div>
+
+          <div class="purchase-note">
+            <svg lucideIcon="shield-check" [size]="14" [strokeWidth]="1.6"></svg>
+            <span>Garantie mécanique SAYARA de 12 mois incluse sur les véhicules d’occasion.</span>
+          </div>
+
+          <div class="purchase-divider"></div>
+
+          <div class="purchase-contact">
+            <div class="advisor-card">
+              <span class="advisor-avatar">SL</span>
+              <div>
+                <strong>Sami Louati</strong>
+                <span>Conseiller grands comptes &amp; occasions</span>
+              </div>
+            </div>
+            <a href="tel:+21671000000">
+              <svg lucideIcon="phone" [size]="13" [strokeWidth]="1.6"></svg> +216 71 000 000
+            </a>
+            <a href="mailto:bonjour@sayara.tn">
+              <svg lucideIcon="sparkles" [size]="13" [strokeWidth]="1.6"></svg> bonjour&#64;sayara.tn
+            </a>
+          </div>
+
+          <div class="purchase-divider"></div>
+
+          <div class="purchase-contact">
+            <span><svg lucideIcon="wrench" [size]="13" [strokeWidth]="1.6"></svg> Inspection 152 points</span>
+            <span><svg lucideIcon="badge-check" [size]="13" [strokeWidth]="1.6"></svg> Historique vérifié</span>
+            <span><svg lucideIcon="users" [size]="13" [strokeWidth]="1.6"></svg> Reprise de votre véhicule</span>
+          </div>
+
+          <p class="field-hint" style="margin-top: 14px">
+            * Financement indicatif, sous réserve d’acceptation. Référence : {{ voiture.id }}.
+          </p>
+        </aside>
+      </div>
+
+      <section class="related-section" aria-labelledby="similar-title">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">À découvrir aussi</span>
+            <h2 class="section-title" id="similar-title" style="font-size: clamp(1.9rem, 3vw, 2.7rem)">
+              Vous aimerez <em>peut-être.</em>
+            </h2>
+          </div>
+          <a class="link-arrow" routerLink="/voitures">
+            Toute la collection <svg lucideIcon="arrow-right" [size]="14"></svg>
+          </a>
+        </div>
+        <div class="car-grid">
+          @for (item of related(); track item.id) {
+            <app-car-card [voiture]="item" />
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+} @else {
+  <section class="not-found">
+    <span class="not-found-code">Erreur 404</span>
+    <h1>Cette voiture a quitté le showroom.</h1>
+    <p>
+      La fiche demandée n’existe pas ou n’est plus disponible. Découvrez les autres véhicules
+      de notre collection.
+    </p>
+    <a class="btn" routerLink="/voitures">
+      <svg lucideIcon="arrow-left" [size]="14"></svg>
+      Retour à la collection
+    </a>
+  </section>
+}

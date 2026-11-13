@@ -1,0 +1,632 @@
+{
+  "voitures": [
+    {
+      "id": "V-2026-001",
+      "marque": "BMW",
+      "modele": "M4 Competition",
+      "photo": "https://images.pexels.com/photos/261985/pexels-photo-261985.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+      "prix": 289000,
+      "annee": 2024,
+      "carburant": "Essence",
+      "description": "Un coupé de caractère, pensé pour ceux qui ne se contentent jamais du minimum. Cette M4 Competition associe la noblesse du Six Cylindres BMW à une finition intérieure soignée. Premier propriétaire, carnet d'entretien complet et historique vérifié par nos experts.",
+      "disponible": true,
+      "dateArrivage": "2026-02-18",
+      "categorie": "Coupé",
+      "etat": "Occasion",
+      "kilometrage": 12400,
+      "transmission": "Automatique",
+      "puissance": 510,
+      "couleur": "Noir Saphir",
+      "options": [
+        {
+          "nom": "Pack M Sport Pro",
+          "prix": 8500,
+          "inclus": true
+        },
+        {
+          "nom": "Toit ouvrant panoramique",
+          "prix": 4200,
+          "inclus": true
+        },
+        {
+          "nom": "Sièges avant chauffants",
+          "prix": 1900,
+          "inclus": false
+        },
+        {
+          "nom": "Audio Harman Kardon",
+          "prix": 2900,
+          "inclus": true
+        },
+        {
+          "nom": "Caméra 360°",
+          "prix": 2200,
+          "inclus": false
+        }
+      ],
+      "photos": [
+        "https://images.pexels.com/photos/261985/pexels-photo-261985.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+        "https://images.pexels.com/photos/36742939/pexels-photo-36742939.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900"
+      ]
+    },
+    {
+      "id": "V-2026-002",
+      "marque": "Mercedes-Benz",
+      "modele": "Classe C 200 Cabriolet",
+      "photo": "https://images.pexels.com/photos/4056598/pexels-photo-4056598.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+      "prix": 259000,
+      "annee": 2023,
+      "carburant": "Essence",
+      "description": "L'élégance à ciel ouvert. Une Classe C Cabriolet entretenue avec soin, dont la capote souple et les lignes intemporelles font toute la différence. Idéale pour les longues balades sur la côte tunisienne comme pour les trajets du quotidien.",
+      "disponible": true,
+      "dateArrivage": "2026-02-12",
+      "categorie": "Cabriolet",
+      "etat": "Occasion",
+      "kilometrage": 18500,
+      "transmission": "Automatique",
+      "puissance": 204,
+      "couleur": "Blanc Nacré",
+      "options": [
+        {
+          "nom": "Pack AMG Line",
+          "prix": 6800,
+          "inclus": true
+        },
+        {
+          "nom": "Sellerie cuir Artico",
+          "prix": 3200,
+          "inclus": true
+        },
+        {
+          "nom": "Affichage tête haute",
+          "prix": 2100,
+          "inclus": false
+        },
+        {
+          "nom": "Burmester Surround",
+          "prix": 2600,
+          "inclus": true
+        }
+      ],
+      "photos": [
+        "https://images.pexels.com/photos/4056598/pexels-photo-4056598.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+        "https://images.pexels.com/photos/36742939/pexels-photo-36742939.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900"
+      ]
+    },
+    {
+      "id": "V-2026-003",
+      "marque": "Audi",
+      "modele": "A5 Sportback 40 TFSI",
+      "photo": "https://images.pexels.com/photos/12658199/pexels-photo-12658199.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+      "prix": 219000,
+      "annee": 2024,
+      "carburant": "Essence",
+      "description": "La berline coupé qui réconcilie sportivité et confort. Ligne fluide, habitacle haute technologie et conduite d'une précision remarquable. Un modèle récent, entièrement révisé dans notre atelier partenaire avant mise en vente.",
+      "disponible": true,
+      "dateArrivage": "2026-02-06",
+      "categorie": "Berline",
+      "etat": "Occasion",
+      "kilometrage": 9800,
+      "transmission": "7-tronic",
+      "puissance": 204,
+      "couleur": "Gris Daytona",
+      "options": [
+        {
+          "nom": "Virtual Cockpit Plus",
+          "prix": 2400,
+          "inclus": true
+        },
+        {
+          "nom": "Pack S line extérieur",
+          "prix": 3900,
+          "inclus": true
+        },
+        {
+          "nom": "Sièges cuir chauffants",
+          "prix": 2100,
+          "inclus": false
+        },
+        {
+          "nom": "Audi Sound System",
+          "prix": 1600,
+          "inclus": true
+        }
+      ],
+      "photos": [
+        "https://images.pexels.com/photos/12658199/pexels-photo-12658199.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+        "https://images.pexels.com/photos/36742939/pexels-photo-36742939.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900"
+      ]
+    },
+    {
+      "id": "V-2026-004",
+      "marque": "Porsche",
+      "modele": "911 Carrera",
+      "photo": "https://images.pexels.com/photos/94272/pexels-photo-94272.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+      "prix": 589000,
+      "annee": 2024,
+      "carburant": "Essence",
+      "description": "L'icône. Une 911 Carrera en état exceptionnel, configuration argent GT et intérieur cuir noir. Six cylindres à plat, boîte PDK, châssis sport : chaque détail rappelle pourquoi cette silhouette traverse les décennies sans prendre une ride.",
+      "disponible": true,
+      "dateArrivage": "2026-02-22",
+      "categorie": "Sportive",
+      "etat": "Neuve",
+      "kilometrage": 0,
+      "transmission": "PDK",
+      "puissance": 385,
+      "couleur": "Argent GT",
+      "options": [
+        {
+          "nom": "Pack Sport Chrono",
+          "prix": 7200,
+          "inclus": true
+        },
+        {
+          "nom": "Échappement sport",
+          "prix": 3400,
+          "inclus": true
+        },
+        {
+          "nom": "Sièges adaptatifs Plus",
+          "prix": 3100,
+          "inclus": true
+        },
+        {
+          "nom": "Jantes 20/21' Carrera S",
+          "prix": 2800,
+          "inclus": true
+        },
+        {
+          "nom": "Toit ouvrant",
+          "prix": 2400,
+          "inclus": false
+        }
+      ],
+      "photos": [
+        "https://images.pexels.com/photos/94272/pexels-photo-94272.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+        "https://images.pexels.com/photos/36742939/pexels-photo-36742939.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900"
+      ]
+    },
+    {
+      "id": "V-2026-005",
+      "marque": "Peugeot",
+      "modele": "3008 GT Hybrid",
+      "photo": "https://images.pexels.com/photos/20667627/pexels-photo-20667627.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+      "prix": 174900,
+      "annee": 2025,
+      "carburant": "Hybride",
+      "description": "Le SUV familial par excellence, désormais électrifié. Silence de fonctionnement en ville, agrément sur route et un i-Cockpit signature qui transforme chaque trajet. Livraison immédiate et garantie constructeur 5 ans.",
+      "disponible": true,
+      "dateArrivage": "2026-02-25",
+      "categorie": "SUV",
+      "etat": "Neuve",
+      "kilometrage": 0,
+      "transmission": "EAT8",
+      "puissance": 136,
+      "couleur": "Bleu Eclipse",
+      "options": [
+        {
+          "nom": "Pack GT",
+          "prix": 4800,
+          "inclus": true
+        },
+        {
+          "nom": "Toit ouvrant Black Diamond",
+          "prix": 1800,
+          "inclus": false
+        },
+        {
+          "nom": "Caméra 360°",
+          "prix": 1200,
+          "inclus": true
+        },
+        {
+          "nom": "Hayon mains libres",
+          "prix": 800,
+          "inclus": true
+        }
+      ],
+      "photos": [
+        "https://images.pexels.com/photos/20667627/pexels-photo-20667627.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+        "https://images.pexels.com/photos/36742939/pexels-photo-36742939.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900"
+      ]
+    },
+    {
+      "id": "V-2026-006",
+      "marque": "Renault",
+      "modele": "Captur E-Tech",
+      "photo": "https://images.pexels.com/photos/32462523/pexels-photo-32462523.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+      "prix": 89900,
+      "annee": 2023,
+      "carburant": "Hybride",
+      "description": "Compact, agile et économique, ce Captur E-Tech est parfait pour la ville comme pour le week-end. Sa motorisation hybride rechargeable réduit considérablement la consommation, sans renoncer au confort.",
+      "disponible": true,
+      "dateArrivage": "2026-01-30",
+      "categorie": "SUV",
+      "etat": "Occasion",
+      "kilometrage": 32000,
+      "transmission": "Automatique",
+      "puissance": 145,
+      "couleur": "Bleu Iron",
+      "options": [
+        {
+          "nom": "Pack Techno",
+          "prix": 2800,
+          "inclus": true
+        },
+        {
+          "nom": "Écran 9,3\" Easy Link",
+          "prix": 900,
+          "inclus": true
+        },
+        {
+          "nom": "Caméra de recul",
+          "prix": 600,
+          "inclus": true
+        },
+        {
+          "nom": "Sièges chauffants",
+          "prix": 1100,
+          "inclus": false
+        }
+      ],
+      "photos": [
+        "https://images.pexels.com/photos/32462523/pexels-photo-32462523.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+        "https://images.pexels.com/photos/36742939/pexels-photo-36742939.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900"
+      ]
+    },
+    {
+      "id": "V-2026-007",
+      "marque": "Volkswagen",
+      "modele": "Golf 8 GTI",
+      "photo": "https://images.pexels.com/photos/12992872/pexels-photo-12992872.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+      "prix": 149000,
+      "annee": 2024,
+      "carburant": "Essence",
+      "description": "Une GTI dans la plus pure tradition. 245 chevaux, châssis affûté et finition intérieure sportive. Ce modèle, suivi exclusivement dans le réseau, est disponible immédiatement au showroom de Tunis.",
+      "disponible": true,
+      "dateArrivage": "2026-02-03",
+      "categorie": "Compacte",
+      "etat": "Occasion",
+      "kilometrage": 14700,
+      "transmission": "DSG7",
+      "puissance": 245,
+      "couleur": "Noir Intense",
+      "options": [
+        {
+          "nom": "Pack Performance",
+          "prix": 3600,
+          "inclus": true
+        },
+        {
+          "nom": "Sièges sport cuir",
+          "prix": 2400,
+          "inclus": true
+        },
+        {
+          "nom": "Toit ouvrant",
+          "prix": 1500,
+          "inclus": false
+        },
+        {
+          "nom": "Travel Assist",
+          "prix": 1400,
+          "inclus": true
+        }
+      ],
+      "photos": [
+        "https://images.pexels.com/photos/12992872/pexels-photo-12992872.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+        "https://images.pexels.com/photos/36742939/pexels-photo-36742939.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900"
+      ]
+    },
+    {
+      "id": "V-2026-008",
+      "marque": "Range Rover",
+      "modele": "Evoque P200",
+      "photo": "https://images.pexels.com/photos/31574920/pexels-photo-31574920.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+      "prix": 329000,
+      "annee": 2024,
+      "carburant": "Essence",
+      "description": "Un SUV au style incomparable, aussi à l'aise en centre-ville que sur les routes de montagne. Finition intérieure raffinée, position de conduite dominante et technologies dernier cri.",
+      "disponible": true,
+      "dateArrivage": "2026-02-15",
+      "categorie": "SUV",
+      "etat": "Occasion",
+      "kilometrage": 21500,
+      "transmission": "Automatique",
+      "puissance": 200,
+      "couleur": "Blanc Fuji",
+      "options": [
+        {
+          "nom": "Pack R-Dynamic",
+          "prix": 6200,
+          "inclus": true
+        },
+        {
+          "nom": "Toit panoramique",
+          "prix": 2800,
+          "inclus": true
+        },
+        {
+          "nom": "Meridian Sound",
+          "prix": 2200,
+          "inclus": true
+        },
+        {
+          "nom": "Caméra 360°",
+          "prix": 1800,
+          "inclus": false
+        }
+      ],
+      "photos": [
+        "https://images.pexels.com/photos/31574920/pexels-photo-31574920.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+        "https://images.pexels.com/photos/36742939/pexels-photo-36742939.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900"
+      ]
+    },
+    {
+      "id": "V-2026-009",
+      "marque": "Tesla",
+      "modele": "Model 3 Long Range",
+      "photo": "https://images.pexels.com/photos/10029873/pexels-photo-10029873.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+      "prix": 189000,
+      "annee": 2025,
+      "carburant": "Électrique",
+      "description": "La berline électrique qui a changé les règles. Autonomie longue distance, mises à jour à distance et habitacle épuré. Véhicule neuf, disponible pour un essai dès aujourd'hui à notre showroom.",
+      "disponible": true,
+      "dateArrivage": "2026-02-27",
+      "categorie": "Berline",
+      "etat": "Neuve",
+      "kilometrage": 0,
+      "transmission": "Automatique",
+      "puissance": 498,
+      "couleur": "Blanc Nacré",
+      "options": [
+        {
+          "nom": "Autopilot amélioré",
+          "prix": 5200,
+          "inclus": true
+        },
+        {
+          "nom": "Jantes 19\" Sport",
+          "prix": 1600,
+          "inclus": true
+        },
+        {
+          "nom": "Intérieur blanc",
+          "prix": 1500,
+          "inclus": false
+        },
+        {
+          "nom": "Attelage",
+          "prix": 1200,
+          "inclus": false
+        }
+      ],
+      "photos": [
+        "https://images.pexels.com/photos/10029873/pexels-photo-10029873.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+        "https://images.pexels.com/photos/36742939/pexels-photo-36742939.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900"
+      ]
+    },
+    {
+      "id": "V-2026-010",
+      "marque": "Volvo",
+      "modele": "XC60 B5 AWD",
+      "photo": "https://images.pexels.com/photos/20695260/pexels-photo-20695260.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+      "prix": 239000,
+      "annee": 2023,
+      "carburant": "Hybride",
+      "description": "Le SUV scandinave par excellence : sécurité de premier plan, matériaux durables et confort absolu. Son moteur B5 micro-hybride offre une souplesse remarquable en toutes circonstances.",
+      "disponible": true,
+      "dateArrivage": "2026-01-24",
+      "categorie": "SUV",
+      "etat": "Occasion",
+      "kilometrage": 26800,
+      "transmission": "Automatique",
+      "puissance": 250,
+      "couleur": "Gris Onyx",
+      "options": [
+        {
+          "nom": "Pack Inscription",
+          "prix": 4500,
+          "inclus": true
+        },
+        {
+          "nom": "Toit panoramique",
+          "prix": 2300,
+          "inclus": true
+        },
+        {
+          "nom": "Bowers & Wilkins",
+          "prix": 3800,
+          "inclus": false
+        },
+        {
+          "nom": "Pilot Assist",
+          "prix": 1700,
+          "inclus": true
+        }
+      ],
+      "photos": [
+        "https://images.pexels.com/photos/20695260/pexels-photo-20695260.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+        "https://images.pexels.com/photos/36742939/pexels-photo-36742939.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900"
+      ]
+    },
+    {
+      "id": "V-2026-011",
+      "marque": "Dacia",
+      "modele": "Duster Journey",
+      "photo": "https://images.pexels.com/photos/19923014/pexels-photo-19923014.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+      "prix": 79900,
+      "annee": 2025,
+      "carburant": "Essence",
+      "description": "Le SUV accessible qui ne renonce à rien. Robustesse, habitabilité généreuse et équipements modernes : le Duster Journey est un compagnon idéal pour tous les jours, avec une garantie constructeur complète.",
+      "disponible": true,
+      "dateArrivage": "2026-02-20",
+      "categorie": "SUV",
+      "etat": "Neuve",
+      "kilometrage": 0,
+      "transmission": "Manuelle",
+      "puissance": 130,
+      "couleur": "Orange Atacama",
+      "options": [
+        {
+          "nom": "Pack Comfort",
+          "prix": 1500,
+          "inclus": true
+        },
+        {
+          "nom": "Navigation 8\"",
+          "prix": 900,
+          "inclus": true
+        },
+        {
+          "nom": "Caméra multivue",
+          "prix": 700,
+          "inclus": true
+        },
+        {
+          "nom": "Barres de toit",
+          "prix": 450,
+          "inclus": false
+        }
+      ],
+      "photos": [
+        "https://images.pexels.com/photos/19923014/pexels-photo-19923014.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+        "https://images.pexels.com/photos/36742939/pexels-photo-36742939.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900"
+      ]
+    },
+    {
+      "id": "V-2026-012",
+      "marque": "BMW",
+      "modele": "X3 xDrive20d",
+      "photo": "https://images.pexels.com/photos/14850136/pexels-photo-14850136.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+      "prix": 219000,
+      "annee": 2023,
+      "carburant": "Diesel",
+      "description": "Un SUV premium polyvalent, doté de la transmission intégrale xDrive et d'un moteur diesel sobre et puissant. Ce véhicule est actuellement réservé. Contactez-nous pour découvrir des alternatives équivalentes.",
+      "disponible": false,
+      "dateArrivage": "2026-01-18",
+      "categorie": "SUV",
+      "etat": "Occasion",
+      "kilometrage": 34600,
+      "transmission": "Automatique",
+      "puissance": 190,
+      "couleur": "Noir Carbone",
+      "options": [
+        {
+          "nom": "Pack M Sport",
+          "prix": 5400,
+          "inclus": true
+        },
+        {
+          "nom": "Toit ouvrant panoramique",
+          "prix": 2400,
+          "inclus": true
+        },
+        {
+          "nom": "Hi-Fi Harman Kardon",
+          "prix": 2100,
+          "inclus": false
+        },
+        {
+          "nom": "Driving Assistant Pro",
+          "prix": 1900,
+          "inclus": true
+        }
+      ],
+      "photos": [
+        "https://images.pexels.com/photos/14850136/pexels-photo-14850136.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900",
+        "https://images.pexels.com/photos/36742939/pexels-photo-36742939.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1400&h=900"
+      ]
+    }
+  ],
+  "demandesEssai": [
+    {
+      "id": "D-1001",
+      "voitureId": "V-2026-001",
+      "nom": "Youssef Ben Ali",
+      "telephone": "+216 22 145 890",
+      "email": "youssef.benali@email.tn",
+      "dateSouhaitee": "2026-03-14",
+      "statut": "en attente",
+      "message": "Je souhaiterais essayer le véhicule samedi matin, si possible.",
+      "createdAt": "2026-03-06T09:24:00.000Z"
+    },
+    {
+      "id": "D-1002",
+      "voitureId": "V-2026-004",
+      "nom": "Inès Trabelsi",
+      "telephone": "+216 55 302 118",
+      "email": "ines.trabelsi@email.tn",
+      "dateSouhaitee": "2026-03-12",
+      "statut": "confirmée",
+      "message": "Disponible en fin de journée après 17h.",
+      "createdAt": "2026-03-05T15:10:00.000Z"
+    },
+    {
+      "id": "D-1003",
+      "voitureId": "V-2026-009",
+      "nom": "Mehdi Gharbi",
+      "telephone": "+216 98 774 210",
+      "email": "mehdi.gharbi@email.tn",
+      "dateSouhaitee": "2026-03-18",
+      "statut": "en attente",
+      "createdAt": "2026-03-05T11:45:00.000Z"
+    },
+    {
+      "id": "D-1004",
+      "voitureId": "V-2026-005",
+      "nom": "Salma Jebali",
+      "telephone": "+216 27 611 420",
+      "email": "salma.jebali@email.tn",
+      "dateSouhaitee": "2026-03-09",
+      "statut": "refusée",
+      "message": "Date finalement déjà prise, je reviendrai vers vous.",
+      "createdAt": "2026-03-04T16:32:00.000Z"
+    },
+    {
+      "id": "D-1005",
+      "voitureId": "V-2026-001",
+      "nom": "Karim Ayari",
+      "telephone": "+216 21 903 765",
+      "email": "karim.ayari@email.tn",
+      "dateSouhaitee": "2026-03-20",
+      "statut": "confirmée",
+      "createdAt": "2026-03-03T10:08:00.000Z"
+    },
+    {
+      "id": "D-1006",
+      "voitureId": "V-2026-008",
+      "nom": "Nour Ben Salem",
+      "telephone": "+216 50 228 374",
+      "dateSouhaitee": "2026-03-22",
+      "statut": "en attente",
+      "message": "Nous serons deux conducteurs pour l’essai.",
+      "createdAt": "2026-03-02T14:20:00.000Z"
+    },
+    {
+      "id": "D-1007",
+      "voitureId": "V-2026-004",
+      "nom": "Anis Bouazizi",
+      "telephone": "+216 96 340 122",
+      "email": "anis.bouazizi@email.tn",
+      "dateSouhaitee": "2026-03-11",
+      "statut": "confirmée",
+      "createdAt": "2026-03-01T09:00:00.000Z"
+    },
+    {
+      "id": "D-1008",
+      "voitureId": "V-2026-007",
+      "nom": "Maha Khelifi",
+      "telephone": "+216 24 557 900",
+      "dateSouhaitee": "2026-03-16",
+      "statut": "en attente",
+      "createdAt": "2026-02-28T17:42:00.000Z"
+    }
+  ],
+  "admins": [
+    {
+      "email": "admin@sayara.tn",
+      "motDePasse": "Sayara2026"
+    }
+  ]
+}

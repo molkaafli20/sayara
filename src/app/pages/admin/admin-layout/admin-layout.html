@@ -1,0 +1,98 @@
+<div class="admin-shell">
+  @if (sidebarOpen()) {
+    <div class="sidebar-backdrop" (click)="sidebarOpen.set(false)" aria-hidden="true"></div>
+  }
+
+  <aside class="admin-sidebar" [class.is-open]="sidebarOpen()" aria-label="Navigation administrateur">
+    <div class="admin-brand-row">
+      <app-logo [compact]="true" to="/admin/dashboard" />
+      <span class="admin-badge">Admin</span>
+    </div>
+
+    <div class="admin-sidebar-label">Pilotage du showroom</div>
+    <nav class="admin-nav">
+      @for (item of navItems; track item.to) {
+        <a
+          class="admin-nav-link"
+          [routerLink]="item.to"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+          (click)="sidebarOpen.set(false)"
+        >
+          <svg [lucideIcon]="item.icon" [size]="15" [strokeWidth]="1.6"></svg>
+          {{ item.label }}
+          @if (item.to === '/admin/demandes' && pending() > 0) {
+            <span class="admin-nav-count">{{ pending() }}</span>
+          }
+        </a>
+      }
+    </nav>
+
+    <div class="admin-sidebar-label">Showroom</div>
+    <nav class="admin-nav">
+      <a class="admin-nav-link" routerLink="/home">
+        <svg lucideIcon="external-link" [size]="15" [strokeWidth]="1.6"></svg>
+        Voir le site public
+      </a>
+      <a class="admin-nav-link" routerLink="/voitures">
+        <svg lucideIcon="gauge" [size]="15" [strokeWidth]="1.6"></svg>
+        Consulter le catalogue
+      </a>
+    </nav>
+
+    <div class="admin-sidebar-bottom">
+      <div class="admin-user-card">
+        <span class="admin-avatar">{{ avatar() }}</span>
+        <div class="admin-user-copy">
+          <strong>{{ store.sessionEmail() }}</strong>
+          <span>Administratrice</span>
+        </div>
+      </div>
+      <button type="button" class="admin-logout" (click)="logout()">
+        <svg lucideIcon="log-out" [size]="13" [strokeWidth]="1.7"></svg>
+        Se déconnecter
+      </button>
+    </div>
+  </aside>
+
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <div class="admin-topbar-left">
+        <button
+          type="button"
+          class="icon-button admin-mobile-toggle"
+          (click)="sidebarOpen.set(true)"
+          aria-label="Ouvrir le menu administrateur"
+        >
+          <svg lucideIcon="menu" [size]="17" [strokeWidth]="1.6"></svg>
+        </button>
+        <span class="admin-topbar-crumb">Administration</span>
+        <span class="admin-topbar-slash">/</span>
+        <span class="admin-topbar-title">{{ activeLabel() }}</span>
+      </div>
+      <div class="admin-topbar-actions">
+        <a routerLink="/home">
+          <svg lucideIcon="arrow-up-right" [size]="13" [strokeWidth]="1.6"></svg>
+          <span>Voir le site</span>
+        </a>
+        <button type="button" class="icon-button" (click)="logout()" aria-label="Se déconnecter" title="Se déconnecter">
+          <svg lucideIcon="log-out" [size]="14" [strokeWidth]="1.6"></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="admin-content"><router-outlet /></main>
+  </div>
+
+  @if (sidebarOpen()) {
+    <button
+      type="button"
+      class="modal-close"
+      style="position: fixed; top: 14px; right: 14px; z-index: 70"
+      (click)="sidebarOpen.set(false)"
+      aria-label="Fermer le menu"
+    >
+      <svg lucideIcon="x" [size]="14"></svg>
+    </button>
+  }
+</div>

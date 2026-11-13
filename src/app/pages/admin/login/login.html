@@ -1,0 +1,135 @@
+<div class="login-page">
+  <div class="login-visual">
+    <img [src]="heroImage" alt="Showroom automobile SAYARA.TN" />
+    <app-logo />
+    <div class="login-quote">
+      <span class="eyebrow">Espace administrateur</span>
+      <h2 style="margin-top: 16px">
+        Le showroom,
+        <br />
+        <em>de l’intérieur.</em>
+      </h2>
+      <p>
+        Gérez votre catalogue, suivez les demandes d’essai et gardez une vision claire de
+        l’activité SAYARA.TN.
+      </p>
+    </div>
+    <div class="login-visual-foot">
+      <span>© {{ year }} SAYARA.TN</span>
+      <span>Berges du Lac · Tunis</span>
+    </div>
+  </div>
+
+  <div class="login-main">
+    <div class="login-main-inner">
+      <a class="login-back" routerLink="/home">
+        <svg lucideIcon="arrow-left" [size]="12"></svg> Retour au site
+      </a>
+
+      <div class="login-heading">
+        <span class="eyebrow">Back-office</span>
+        <h1>Bienvenue à nouveau.</h1>
+        <p>
+          Connectez-vous avec vos identifiants administrateur pour accéder à la gestion du
+          showroom.
+        </p>
+      </div>
+
+      <form class="login-form" (ngSubmit)="onSubmit()" novalidate>
+        @if (formError()) {
+          <div class="login-error" role="alert">
+            <svg lucideIcon="alert-circle" [size]="14" [strokeWidth]="1.7"></svg>
+            <span>{{ formError() }}</span>
+          </div>
+        }
+
+        <div class="field">
+          <label class="field-label" for="admin-email">Adresse email <span class="required">*</span></label>
+          <div class="input-wrap">
+            <svg lucideIcon="mail" [size]="14" [strokeWidth]="1.6"></svg>
+            <input
+              id="admin-email"
+              name="email"
+              class="input"
+              [class.error]="errors().email"
+              type="email"
+              [ngModel]="email()"
+              (ngModelChange)="onEmailChange($event)"
+              placeholder="admin@sayara.tn"
+              autocomplete="username"
+              [attr.aria-invalid]="!!errors().email"
+              [attr.aria-describedby]="errors().email ? 'admin-email-error' : null"
+            />
+          </div>
+          @if (errors().email) {
+            <span class="field-error" id="admin-email-error">
+              <svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().email }}
+            </span>
+          }
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="admin-password">Mot de passe <span class="required">*</span></label>
+          <div class="input-wrap">
+            <svg lucideIcon="lock-keyhole" [size]="14" [strokeWidth]="1.6"></svg>
+            <input
+              id="admin-password"
+              name="password"
+              class="input"
+              [class.error]="errors().password"
+              [type]="showPassword() ? 'text' : 'password'"
+              [ngModel]="password()"
+              (ngModelChange)="onPasswordChange($event)"
+              placeholder="Votre mot de passe"
+              autocomplete="current-password"
+              style="padding-right: 42px"
+              [attr.aria-invalid]="!!errors().password"
+              [attr.aria-describedby]="errors().password ? 'admin-password-error' : null"
+            />
+            <button
+              type="button"
+              (click)="showPassword.set(!showPassword())"
+              [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+              style="position: absolute; right: 11px; display: grid; place-items: center; background: none; border: 0; color: var(--muted); padding: 3px"
+            >
+              @if (showPassword()) {
+                <svg lucideIcon="eye-off" [size]="14" [strokeWidth]="1.6"></svg>
+              } @else {
+                <svg lucideIcon="eye" [size]="14" [strokeWidth]="1.6"></svg>
+              }
+            </button>
+          </div>
+          @if (errors().password) {
+            <span class="field-error" id="admin-password-error">
+              <svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().password }}
+            </span>
+          }
+        </div>
+
+        <button type="submit" class="btn btn-block" [disabled]="submitting()">
+          {{ submitting() ? 'Connexion en cours…' : 'Accéder au back-office' }}
+          @if (!submitting()) {
+            <svg lucideIcon="arrow-right" [size]="14" [strokeWidth]="1.7"></svg>
+          }
+        </button>
+      </form>
+
+      <div class="demo-credentials">
+        <div class="demo-credentials-head">
+          <strong>Compte de démonstration</strong>
+          <button type="button" class="text-button" style="color: var(--gold)" (click)="fillDemo()">Pré-remplir</button>
+        </div>
+        <code>
+          Email : <strong>admin&#64;sayara.tn</strong>
+          <br />
+          Mot de passe : <strong>Sayara2026</strong>
+        </code>
+      </div>
+
+      <p class="login-footnote">
+        <svg lucideIcon="shield-check" [size]="13" [strokeWidth]="1.6"></svg>
+        Cet espace est protégé. Ne partagez jamais vos identifiants administrateur.
+      </p>
+    </div>
+  </div>
+</div>

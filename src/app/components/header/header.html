@@ -1,0 +1,98 @@
+<header class="site-header" [class.is-scrolled]="scrolled() || path() !== '/home'">
+  <div class="shell header-inner">
+    <app-logo />
+
+    <nav class="main-nav" aria-label="Navigation principale">
+      @for (link of links; track link.to) {
+        <a
+          class="nav-link"
+          [routerLink]="link.to"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="matchOptions(link.to)"
+        >
+          {{ link.label }}
+        </a>
+      }
+    </nav>
+
+    <div class="nav-actions">
+      <a
+        class="compare-pill"
+        routerLink="/comparateur"
+        [attr.aria-label]="'Ouvrir le comparateur, ' + store.compareIds().length + ' voiture(s) sélectionnée(s)'"
+      >
+        <svg lucideIcon="columns-3" [size]="14" [strokeWidth]="1.5"></svg>
+        <span class="hide-mobile">Comparer</span>
+        @if (store.compareIds().length > 0) {
+          <span class="compare-count">{{ store.compareIds().length }}</span>
+        }
+      </a>
+
+      <a
+        class="icon-button"
+        [routerLink]="adminLink()"
+        [title]="store.isAdmin() ? 'Ouvrir le back-office' : 'Espace administrateur'"
+        [attr.aria-label]="store.isAdmin() ? 'Ouvrir le back-office' : 'Espace administrateur'"
+      >
+        @if (store.isAdmin()) {
+          <svg lucideIcon="shield-check" [size]="16" [strokeWidth]="1.5"></svg>
+        } @else {
+          <svg lucideIcon="lock-keyhole" [size]="15" [strokeWidth]="1.5"></svg>
+        }
+      </a>
+
+      <a class="btn btn-sm header-appointment" routerLink="/demande-essai">
+        <svg lucideIcon="calendar-days" [size]="13" [strokeWidth]="1.6"></svg>
+        Prendre rendez-vous
+      </a>
+
+      <button
+        type="button"
+        class="icon-button mobile-toggle"
+        aria-label="Ouvrir le menu"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="menuOpen.set(true)"
+      >
+        <svg lucideIcon="menu" [size]="18" [strokeWidth]="1.5"></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+@if (menuOpen()) {
+  <div class="mobile-backdrop" (click)="menuOpen.set(false)" aria-hidden="true"></div>
+  <nav class="mobile-nav" aria-label="Navigation mobile">
+    <div class="mobile-nav-head">
+      <app-logo (clicked)="menuOpen.set(false)" />
+      <button type="button" class="icon-button" (click)="menuOpen.set(false)" aria-label="Fermer le menu">
+        <svg lucideIcon="x" [size]="17" [strokeWidth]="1.5"></svg>
+      </button>
+    </div>
+    @for (link of links; track link.to; let index = $index) {
+      <a
+        class="nav-link"
+        [routerLink]="link.to"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="matchOptions(link.to)"
+        (click)="menuOpen.set(false)"
+      >
+        {{ link.label }}
+        <span class="mobile-nav-num">0{{ index + 1 }}</span>
+      </a>
+    }
+    <div class="mobile-nav-actions">
+      <a class="btn" routerLink="/demande-essai" (click)="menuOpen.set(false)">
+        <svg lucideIcon="calendar-days" [size]="14" [strokeWidth]="1.6"></svg>
+        Réserver un essai
+      </a>
+      <a class="btn btn-outline" routerLink="/comparateur" (click)="menuOpen.set(false)">
+        <svg lucideIcon="columns-3" [size]="14" [strokeWidth]="1.6"></svg>
+        Comparer ({{ store.compareIds().length }})
+      </a>
+      <a class="btn btn-ghost" [routerLink]="adminLink()" (click)="menuOpen.set(false)">
+        <svg lucideIcon="lock-keyhole" [size]="13" [strokeWidth]="1.5"></svg>
+        Espace administrateur
+      </a>
+    </div>
+  </nav>
+}

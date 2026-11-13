@@ -1,0 +1,245 @@
+<section class="page-hero">
+  <div class="shell">
+    <nav class="breadcrumbs" aria-label="Fil d’Ariane">
+      <a routerLink="/home">Accueil</a>
+      <svg lucideIcon="chevron-right" [size]="10"></svg>
+      <span>La collection</span>
+    </nav>
+    <div class="page-hero-flex">
+      <div>
+        <span class="eyebrow">Le catalogue SAYARA</span>
+        <h1 class="page-title" style="margin-top: 16px">La collection <em>complète.</em></h1>
+        <p class="page-lead">
+          Voitures neuves et d’occasion, sélectionnées pour leur état, leur histoire et leur
+          plaisir de conduite. Trouvez celle qui correspond à votre vie.
+        </p>
+      </div>
+      <div class="page-hero-side">
+        <strong>{{ voitures().length }}</strong>
+        <span>véhicules disponibles au showroom</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="shell">
+  <form class="filter-panel" (ngSubmit)="onSubmit()" aria-label="Recherche multicritère dans la collection">
+    <div class="filter-main">
+      <div class="field">
+        <label class="field-label" for="catalog-search">Marque ou modèle</label>
+        <div class="input-wrap">
+          <svg lucideIcon="search" [size]="14" [strokeWidth]="1.6"></svg>
+          <input
+            id="catalog-search"
+            name="search"
+            class="input"
+            type="search"
+            placeholder="Ex. BMW, Classe C, SUV…"
+            [(ngModel)]="search"
+            (ngModelChange)="page.set(1)"
+          />
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="catalog-price">Prix maximum <span class="muted">(DT)</span></label>
+        <div class="input-wrap">
+          <svg lucideIcon="coins" [size]="14" [strokeWidth]="1.6"></svg>
+          <input
+            id="catalog-price"
+            name="maxPrice"
+            class="input"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            step="5000"
+            placeholder="Tous budgets"
+            [ngModel]="maxPrice()"
+            (ngModelChange)="setMaxPrice($event)"
+          />
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="catalog-brand">Marque</label>
+        <select id="catalog-brand" name="marque" class="select" [(ngModel)]="marque" (ngModelChange)="page.set(1)">
+          <option value="">Toutes les marques</option>
+          @for (brand of brands(); track brand) {
+            <option [value]="brand">{{ brand }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="catalog-fuel">Carburant</label>
+        <select id="catalog-fuel" name="carburant" class="select" [(ngModel)]="carburant" (ngModelChange)="page.set(1)">
+          <option value="">Tous</option>
+          @for (fuel of carburants; track fuel) {
+            <option [value]="fuel">{{ fuel }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="filter-extra">
+      <div class="chips-row">
+        <span class="field-label" style="margin-right: 4px">
+          <svg lucideIcon="sliders-horizontal" [size]="12" [strokeWidth]="1.6"></svg> Affiner
+        </span>
+        <button
+          type="button"
+          class="chip"
+          [class.active]="etat() === 'Neuve'"
+          [attr.aria-pressed]="etat() === 'Neuve'"
+          (click)="toggleEtat('Neuve')"
+        >
+          Neuves
+        </button>
+        <button
+          type="button"
+          class="chip"
+          [class.active]="etat() === 'Occasion'"
+          [attr.aria-pressed]="etat() === 'Occasion'"
+          (click)="toggleEtat('Occasion')"
+        >
+          Occasions
+        </button>
+        <select
+          name="categorie"
+          class="select"
+          style="width: 140px; min-height: 32px; height: 32px; font-size: 9px; padding: 0 26px 0 10px"
+          [(ngModel)]="categorie"
+          (ngModelChange)="page.set(1)"
+          aria-label="Type de carrosserie"
+        >
+          <option value="">Toutes carrosseries</option>
+          @for (category of categories; track category) {
+            <option [value]="category">{{ category }}</option>
+          }
+        </select>
+      </div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <button type="submit" class="btn btn-sm">
+          <svg lucideIcon="search" [size]="13" [strokeWidth]="1.7"></svg>
+          Rechercher
+        </button>
+        @if (hasFilters() || sort() !== 'recent') {
+          <button type="button" class="btn btn-outline btn-sm" (click)="reset()">
+            <svg lucideIcon="rotate-ccw" [size]="12" [strokeWidth]="1.7"></svg>
+            Réinitialiser
+          </button>
+        }
+      </div>
+    </div>
+  </form>
+</div>
+
+<section class="section-tight" #results>
+  <div class="shell">
+    <div class="results-bar">
+      <div class="results-count">
+        <strong>{{ filtered().length }}</strong>
+        véhicule{{ filtered().length > 1 ? 's' : '' }} trouvé{{ filtered().length > 1 ? 's' : '' }}
+        {{ hasFilters() ? ' selon vos critères' : ' dans notre collection' }}
+      </div>
+      <label class="results-sort" for="catalog-sort">
+        Trier par
+        <select id="catalog-sort" name="sort" [(ngModel)]="sort" (ngModelChange)="page.set(1)">
+          <option value="recent">Dernières arrivées</option>
+          <option value="prix-asc">Prix croissant</option>
+          <option value="prix-desc">Prix décroissant</option>
+          <option value="annee-desc">Année récente</option>
+        </select>
+      </label>
+    </div>
+
+    @if (activeChips().length > 0) {
+      <div class="chips-row" style="margin-bottom: 24px">
+        @for (chip of activeChips(); track chip.key) {
+          <span class="chip active">
+            {{ chip.label }}
+            <button
+              type="button"
+              class="chip-close"
+              (click)="clearChip(chip)"
+              [attr.aria-label]="'Retirer le filtre ' + chip.label"
+            >
+              <svg lucideIcon="x" [size]="11"></svg>
+            </button>
+          </span>
+        }
+      </div>
+    }
+
+    @if (paginated().length > 0) {
+      <div class="car-grid catalog-grid">
+        @for (voiture of paginated(); track voiture.id) {
+          <app-car-card [voiture]="voiture" />
+        }
+      </div>
+
+      @if (totalPages() > 1) {
+        <nav class="pagination" aria-label="Pagination de la collection">
+          <button
+            type="button"
+            class="page-btn"
+            [disabled]="currentPage() === 1"
+            (click)="page.set(currentPage() - 1)"
+            aria-label="Page précédente"
+          >
+            <svg lucideIcon="chevron-left" [size]="14"></svg>
+          </button>
+          @for (pageNumber of pages(); track pageNumber) {
+            <button
+              type="button"
+              class="page-btn"
+              [class.is-current]="currentPage() === pageNumber"
+              (click)="page.set(pageNumber)"
+              [attr.aria-current]="currentPage() === pageNumber ? 'page' : null"
+            >
+              {{ pageNumber }}
+            </button>
+          }
+          <button
+            type="button"
+            class="page-btn"
+            [disabled]="currentPage() === totalPages()"
+            (click)="page.set(currentPage() + 1)"
+            aria-label="Page suivante"
+          >
+            <svg lucideIcon="chevron-right" [size]="14"></svg>
+          </button>
+        </nav>
+      }
+    } @else {
+      <div class="empty-state">
+        <svg lucideIcon="car-front" [size]="30" [strokeWidth]="1.2"></svg>
+        <h3>Aucune voiture ne correspond à ces critères</h3>
+        <p>
+          Essayez un autre modèle, élargissez votre budget maximum ou réinitialisez les
+          filtres pour découvrir toute la collection.
+        </p>
+        <button type="button" class="btn" (click)="reset()">
+          <svg lucideIcon="rotate-ccw" [size]="13" [strokeWidth]="1.7"></svg>
+          Réinitialiser la recherche
+        </button>
+      </div>
+    }
+
+    <div class="info-strip" style="margin-top: 34px">
+      <span style="display: flex; align-items: center; gap: 9px">
+        <svg lucideIcon="car-front" [size]="15" [strokeWidth]="1.5"></svg>
+        Vous ne trouvez pas votre configuration idéale ? Nous recherchons le véhicule sur
+        mesure pour vous.
+      </span>
+      <a
+        class="text-button"
+        style="color: var(--gold); display: inline-flex; align-items: center; gap: 6px"
+        routerLink="/demande-essai"
+      >
+        Parler à un conseiller <svg lucideIcon="arrow-right" [size]="12"></svg>
+      </a>
+    </div>
+  </div>
+</section>

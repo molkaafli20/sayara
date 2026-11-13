@@ -1,0 +1,337 @@
+<section class="page-hero">
+  <div class="shell">
+    <nav class="breadcrumbs" aria-label="Fil d’Ariane">
+      <a routerLink="/home">Accueil</a>
+      <svg lucideIcon="chevron-right" [size]="10"></svg>
+      <span>Demande d’essai</span>
+    </nav>
+    <div class="page-hero-flex">
+      <div>
+        <span class="eyebrow">Prendre le volant</span>
+        <h1 class="page-title" style="margin-top: 16px">Réservez <em>votre essai.</em></h1>
+        <p class="page-lead">
+          Rien ne remplace quelques kilomètres au volant. Choisissez votre voiture, votre
+          date, et nous préparons la rencontre au showroom des Berges du Lac.
+        </p>
+      </div>
+      <div class="page-hero-side">
+        <svg lucideIcon="clock-3" [size]="20" [strokeWidth]="1.2" style="color: var(--gold)"></svg>
+        <span>Réponse d’un conseiller sous 24 h</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="shell">
+    <div class="form-shell">
+      <div>
+        @if (reference()) {
+          <div class="form-success">
+            <span class="success-icon">
+              <svg lucideIcon="check-circle-2" [size]="22" [strokeWidth]="1.6"></svg>
+            </span>
+            <span class="eyebrow no-line">Demande enregistrée</span>
+            <h2>Votre essai est entre de bonnes mains.</h2>
+            <p>
+              Merci {{ firstName() }}. Votre demande pour la {{ selectedCar()?.marque }}
+              {{ selectedCar()?.modele }} a bien été enregistrée pour le
+              {{ form().dateSouhaitee | dateFr: true }}. Un conseiller SAYARA vous contactera au
+              {{ form().telephone }} sous 24 heures pour confirmer le créneau.
+            </p>
+            <div class="request-reference">
+              <svg lucideIcon="calendar-days" [size]="13" [strokeWidth]="1.6"></svg>
+              Référence de demande : {{ reference() }}
+            </div>
+            <div class="tag-row">
+              <span class="badge badge-amber"><span class="status-dot"></span> En attente de confirmation</span>
+            </div>
+            <div style="display: flex; gap: 9px; flex-wrap: wrap; margin-top: 5px">
+              <button type="button" class="btn btn-outline" (click)="newRequest()">Faire une autre demande</button>
+              <a class="btn" routerLink="/voitures">
+                Découvrir la collection <svg lucideIcon="arrow-right" [size]="13"></svg>
+              </a>
+            </div>
+            <p class="field-hint">
+              Votre demande est visible dans l’espace administrateur. Vous n’avez pas besoin
+              de créer un compte pour nous contacter.
+            </p>
+          </div>
+        } @else {
+          <form class="form-card" (ngSubmit)="onSubmit()" novalidate>
+            <div class="form-card-head">
+              <span class="eyebrow no-line">Formulaire de demande</span>
+              <h2 style="margin-top: 10px">Votre essai sur mesure</h2>
+              <p>
+                Tous les champs marqués d’un <span style="color: var(--gold)">*</span>
+                sont obligatoires. Votre demande sera transmise à l’équipe du showroom.
+              </p>
+            </div>
+
+            <div class="form-grid">
+              <div class="field form-span-2">
+                <label class="field-label" for="td-voiture">
+                  Véhicule à essayer <span class="required">*</span>
+                </label>
+                <select
+                  id="td-voiture"
+                  name="voitureId"
+                  class="select"
+                  [class.error]="errors().voitureId"
+                  [ngModel]="form().voitureId"
+                  (ngModelChange)="setField('voitureId', $event)"
+                  [attr.aria-invalid]="!!errors().voitureId"
+                  [attr.aria-describedby]="errors().voitureId ? 'td-voiture-error' : null"
+                >
+                  <option value="">Sélectionnez une voiture</option>
+                  @for (voiture of voitures(); track voiture.id) {
+                    <option [value]="voiture.id" [disabled]="!voiture.disponible">
+                      {{ voiture.marque }} {{ voiture.modele }} · {{ voiture.annee }} — {{ voiture.prix | prix }}{{
+                        !voiture.disponible ? ' (réservée)' : ''
+                      }}
+                    </option>
+                  }
+                </select>
+                @if (errors().voitureId) {
+                  <span class="field-error" id="td-voiture-error">
+                    <svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().voitureId }}
+                  </span>
+                }
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="td-nom">Nom complet <span class="required">*</span></label>
+                <div class="input-wrap">
+                  <svg lucideIcon="user" [size]="14" [strokeWidth]="1.6"></svg>
+                  <input
+                    id="td-nom"
+                    name="nom"
+                    class="input"
+                    [class.error]="errors().nom"
+                    [ngModel]="form().nom"
+                    (ngModelChange)="setField('nom', $event)"
+                    placeholder="Votre prénom et nom"
+                    autocomplete="name"
+                    [attr.aria-invalid]="!!errors().nom"
+                    [attr.aria-describedby]="errors().nom ? 'td-nom-error' : null"
+                  />
+                </div>
+                @if (errors().nom) {
+                  <span class="field-error" id="td-nom-error">
+                    <svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().nom }}
+                  </span>
+                }
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="td-phone">Téléphone <span class="required">*</span></label>
+                <div class="input-wrap">
+                  <svg lucideIcon="phone" [size]="14" [strokeWidth]="1.6"></svg>
+                  <input
+                    id="td-phone"
+                    name="telephone"
+                    class="input"
+                    [class.error]="errors().telephone"
+                    type="tel"
+                    [ngModel]="form().telephone"
+                    (ngModelChange)="setField('telephone', $event)"
+                    placeholder="+216 22 145 890"
+                    autocomplete="tel"
+                    [attr.aria-invalid]="!!errors().telephone"
+                    [attr.aria-describedby]="errors().telephone ? 'td-phone-error' : null"
+                  />
+                </div>
+                @if (errors().telephone) {
+                  <span class="field-error" id="td-phone-error">
+                    <svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().telephone }}
+                  </span>
+                }
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="td-email">Email <span class="muted">(facultatif)</span></label>
+                <div class="input-wrap">
+                  <svg lucideIcon="mail" [size]="14" [strokeWidth]="1.6"></svg>
+                  <input
+                    id="td-email"
+                    name="email"
+                    class="input"
+                    [class.error]="errors().email"
+                    type="email"
+                    [ngModel]="form().email"
+                    (ngModelChange)="setField('email', $event)"
+                    placeholder="vous@exemple.tn"
+                    autocomplete="email"
+                    [attr.aria-invalid]="!!errors().email"
+                    [attr.aria-describedby]="errors().email ? 'td-email-error' : null"
+                  />
+                </div>
+                @if (errors().email) {
+                  <span class="field-error" id="td-email-error">
+                    <svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().email }}
+                  </span>
+                }
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="td-date">Date souhaitée <span class="required">*</span></label>
+                <div class="input-wrap">
+                  <svg lucideIcon="calendar-days" [size]="14" [strokeWidth]="1.6"></svg>
+                  <input
+                    id="td-date"
+                    name="dateSouhaitee"
+                    class="input"
+                    [class.error]="errors().dateSouhaitee"
+                    type="date"
+                    [min]="today"
+                    [ngModel]="form().dateSouhaitee"
+                    (ngModelChange)="setField('dateSouhaitee', $event)"
+                    [attr.aria-invalid]="!!errors().dateSouhaitee"
+                    [attr.aria-describedby]="errors().dateSouhaitee ? 'td-date-error' : null"
+                  />
+                </div>
+                @if (errors().dateSouhaitee) {
+                  <span class="field-error" id="td-date-error">
+                    <svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().dateSouhaitee }}
+                  </span>
+                }
+              </div>
+
+              <div class="field form-span-2">
+                <label class="field-label" for="td-message">
+                  Message ou préférence <span class="muted">(facultatif)</span>
+                </label>
+                <textarea
+                  id="td-message"
+                  name="message"
+                  class="textarea"
+                  maxlength="400"
+                  [ngModel]="form().message"
+                  (ngModelChange)="setField('message', $event.slice(0, 400))"
+                  placeholder="Précisez l’horaire, le lieu de rendez-vous ou toute question utile…"
+                ></textarea>
+                <span class="field-hint">
+                  {{ form().message.length }}/400 caractères. Nous privilégions les essais en
+                  journée, du lundi au samedi.
+                </span>
+              </div>
+            </div>
+
+            <label class="checkbox-row" style="margin-top: 17px">
+              <input
+                type="checkbox"
+                name="consent"
+                [ngModel]="form().consent"
+                (ngModelChange)="setField('consent', $event)"
+                [attr.aria-invalid]="!!errors().consent"
+              />
+              <span>
+                J’accepte que SAYARA.TN utilise mes coordonnées pour traiter ma demande
+                d’essai. <span class="required">*</span>
+              </span>
+            </label>
+            @if (errors().consent) {
+              <span class="field-error" style="margin-top: 6px">
+                <svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().consent }}
+              </span>
+            }
+
+            <div class="form-actions">
+              <button type="submit" class="btn" [disabled]="submitting()">
+                {{ submitting() ? 'Enregistrement…' : 'Envoyer ma demande' }}
+                @if (!submitting()) {
+                  <svg lucideIcon="arrow-right" [size]="14" [strokeWidth]="1.7"></svg>
+                }
+              </button>
+              <button type="button" class="btn btn-outline" (click)="clearForm()">Effacer le formulaire</button>
+            </div>
+            <p class="form-note">
+              <svg lucideIcon="shield-check" [size]="13" [strokeWidth]="1.6"></svg>
+              Vos données sont utilisées uniquement pour le traitement de cette demande.
+              Aucun paiement n’est requis pour un essai.
+            </p>
+          </form>
+        }
+      </div>
+
+      <aside class="side-panel">
+        <div class="side-card">
+          <span class="eyebrow no-line">Votre sélection</span>
+          @if (selectedCar(); as car) {
+            <div class="side-car" style="margin-top: 15px">
+              <img [src]="car.photo" [alt]="car.marque + ' ' + car.modele" />
+              <div class="side-car-body">
+                <div class="side-car-name">{{ car.marque }} {{ car.modele }}</div>
+                <div class="side-car-meta">{{ car.annee }} · {{ car.kilometrage | km }} · {{ car.carburant }}</div>
+                <div class="side-car-price">{{ car.prix | prix }}</div>
+                <div class="tag-row" style="margin-top: 10px">
+                  <span class="badge" [class.badge-green]="car.disponible" [class.badge-red]="!car.disponible">
+                    <span class="status-dot"></span>
+                    {{ car.disponible ? 'Disponible' : 'Réservée' }}
+                  </span>
+                  <span class="badge badge-outline-gold">{{ car.id }}</span>
+                </div>
+              </div>
+            </div>
+          } @else {
+            <div style="margin-top: 14px">
+              <div class="empty-state" style="padding: 30px 16px">
+                <svg lucideIcon="car-front" [size]="24" [strokeWidth]="1.2"></svg>
+                <p style="font-size: 10px">
+                  Sélectionnez un véhicule dans le formulaire pour prévisualiser votre essai.
+                </p>
+              </div>
+              <div class="side-list" style="margin-top: 15px">
+                @for (voiture of suggestions(); track voiture.id) {
+                  <button
+                    type="button"
+                    class="arrival-row"
+                    style="background: none; border: 0; border-bottom: 1px solid var(--line); width: 100%; text-align: left; color: inherit"
+                    (click)="setField('voitureId', voiture.id)"
+                  >
+                    <span class="arrival-thumb" style="width: 58px; height: 42px">
+                      <img [src]="voiture.photo" alt="" />
+                    </span>
+                    <span class="arrival-main">
+                      <span class="arrival-main-title">{{ voiture.marque }} {{ voiture.modele }}</span>
+                      <span>{{ voiture.dateArrivage | dateFr }}</span>
+                    </span>
+                    <svg lucideIcon="arrow-right" [size]="12"></svg>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+          <div class="side-list">
+            <span class="side-list-item">
+              <svg lucideIcon="calendar-days" [size]="12"></svg> Essai de 30 minutes accompagné d’un conseiller.
+            </span>
+            <span class="side-list-item">
+              <svg lucideIcon="fuel" [size]="12"></svg> Carburant et assurance pris en charge par SAYARA.
+            </span>
+            <span class="side-list-item">
+              <svg lucideIcon="gauge" [size]="12"></svg> Permis de conduire valide et pièce d’identité requis.
+            </span>
+          </div>
+        </div>
+
+        <div class="side-card">
+          <span class="eyebrow no-line">Une autre question ?</span>
+          <h3 style="margin-top: 12px">Parlons de votre projet.</h3>
+          <p>
+            Un conseiller est disponible du lundi au samedi, de 9 h à 19 h, pour vous aider
+            à choisir, financer ou reprendre votre voiture.
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 9px; margin-top: 16px">
+            <a href="tel:+21671000000" class="btn btn-outline btn-block">
+              <svg lucideIcon="phone" [size]="14" [strokeWidth]="1.6"></svg> +216 71 000 000
+            </a>
+            <a href="mailto:bonjour@sayara.tn" class="btn btn-ghost btn-block">
+              <svg lucideIcon="mail" [size]="14" [strokeWidth]="1.6"></svg> bonjour&#64;sayara.tn
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,458 @@
+<div class="admin-page-head">
+  <div>
+    <span class="eyebrow">Gestion du catalogue</span>
+    <h1 style="margin-top: 10px">Véhicules</h1>
+    <p>Ajoutez, modifiez et retirez les voitures de la collection SAYARA.TN.</p>
+  </div>
+  <div style="display: flex; gap: 9px; flex-wrap: wrap">
+    <a class="btn btn-outline btn-sm" routerLink="/voitures">Voir le catalogue public</a>
+    <button type="button" class="btn btn-sm" (click)="openCreate()">
+      <svg lucideIcon="plus" [size]="13" [strokeWidth]="2"></svg>
+      Nouveau véhicule
+    </button>
+  </div>
+</div>
+
+<section class="admin-panel">
+  <div class="table-toolbar">
+    <div class="table-toolbar-left">
+      <div class="table-search">
+        <svg lucideIcon="search" [size]="13" [strokeWidth]="1.6"></svg>
+        <input
+          type="search"
+          [(ngModel)]="search"
+          placeholder="Rechercher par marque, modèle ou ID…"
+          aria-label="Rechercher un véhicule"
+        />
+      </div>
+      <select class="table-filter" [(ngModel)]="filterEtat" aria-label="Filtrer par état">
+        <option value="">Tous les états</option>
+        <option value="Neuve">Neuves</option>
+        <option value="Occasion">Occasions</option>
+      </select>
+      <select class="table-filter" [(ngModel)]="filterDispo" aria-label="Filtrer par disponibilité">
+        <option value="">Toutes disponibilités</option>
+        <option value="disponible">Disponibles</option>
+        <option value="reservee">Réservées</option>
+      </select>
+      <span class="toolbar-count">{{ filtered().length }} / {{ voitures().length }} véhicule(s)</span>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    @if (filtered().length === 0) {
+      <div class="table-empty">
+        <svg lucideIcon="car-front" [size]="26" [strokeWidth]="1.2"></svg>
+        <strong style="color: var(--ivory)">Aucun véhicule trouvé</strong>
+        <span>Modifiez votre recherche ou ajoutez un nouveau véhicule au catalogue.</span>
+        <button type="button" class="btn btn-outline btn-sm" (click)="openCreate()">
+          <svg lucideIcon="plus" [size]="12"></svg> Ajouter un véhicule
+        </button>
+      </div>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Véhicule</th>
+            <th>Identifiant</th>
+            <th>Prix</th>
+            <th>Année</th>
+            <th>Carburant</th>
+            <th>État</th>
+            <th>Disponibilité</th>
+            <th style="text-align: right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (voiture of filtered(); track voiture.id) {
+            <tr>
+              <td>
+                <div class="car-cell">
+                  <span class="car-cell-thumb">
+                    <img [src]="voiture.photo" alt="" (error)="onImageError($event)" />
+                  </span>
+                  <div class="car-cell-copy">
+                    <strong>{{ voiture.modele }}</strong>
+                    <span>{{ voiture.marque }} · {{ voiture.categorie ?? '—' }}</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="price-text" style="color: var(--gold-light)">{{ voiture.id }}</span>
+              </td>
+              <td style="white-space: nowrap; color: var(--ivory-soft)">{{ voiture.prix | prix }}</td>
+              <td>{{ voiture.annee }}</td>
+              <td>{{ voiture.carburant }}</td>
+              <td>
+                <span class="badge" [class.badge-gold]="voiture.etat === 'Neuve'" [class.badge-muted]="voiture.etat !== 'Neuve'">
+                  {{ voiture.etat ?? '—' }}
+                </span>
+              </td>
+              <td>
+                <span class="badge" [class.badge-green]="voiture.disponible" [class.badge-red]="!voiture.disponible">
+                  <span class="status-dot"></span> {{ voiture.disponible ? 'Disponible' : 'Réservée' }}
+                </span>
+              </td>
+              <td>
+                <div class="table-actions">
+                  <button
+                    type="button"
+                    class="table-icon-btn"
+                    (click)="openEdit(voiture)"
+                    [attr.aria-label]="'Modifier ' + voiture.marque + ' ' + voiture.modele"
+                    title="Modifier"
+                  >
+                    <svg lucideIcon="edit-3" [size]="12" [strokeWidth]="1.6"></svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="table-icon-btn danger"
+                    (click)="toDelete.set(voiture)"
+                    [attr.aria-label]="'Supprimer ' + voiture.marque + ' ' + voiture.modele"
+                    title="Supprimer"
+                  >
+                    <svg lucideIcon="trash-2" [size]="12" [strokeWidth]="1.6"></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+  <div class="table-foot">
+    <span>Enregistré localement · {{ voitures().length }} fiche(s) au total</span>
+    <span>{{ availableInView() }} disponible(s) dans cette vue</span>
+  </div>
+</section>
+
+<!-- ---------- Formulaire d'ajout / de modification ---------- -->
+@if (editorOpen()) {
+  <app-modal
+    [title]="editing() ? 'Modifier le véhicule' : 'Ajouter un véhicule'"
+    [subtitle]="
+      editing()
+        ? 'Mettez à jour les informations de la fiche véhicule.'
+        : 'Créez une nouvelle fiche véhicule dans le catalogue SAYARA.'
+    "
+    (closed)="closeEditor()"
+  >
+    <form id="car-form" (ngSubmit)="submit()" novalidate>
+      <div class="id-readonly">
+        <span>Identifiant unique</span>
+        <code>{{ editing()?.id ?? 'Généré automatiquement à l’enregistrement' }}</code>
+      </div>
+
+      <div class="form-section-title">Informations principales</div>
+      <div class="form-grid">
+        <div class="field">
+          <label class="field-label" for="car-marque">Marque <span class="required">*</span></label>
+          <input
+            id="car-marque"
+            name="marque"
+            class="input"
+            [class.error]="errors().marque"
+            [ngModel]="form().marque"
+            (ngModelChange)="setField('marque', $event)"
+            placeholder="Ex. BMW"
+            [attr.aria-invalid]="!!errors().marque"
+          />
+          @if (errors().marque) {
+            <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().marque }}</span>
+          }
+        </div>
+        <div class="field">
+          <label class="field-label" for="car-modele">Modèle <span class="required">*</span></label>
+          <input
+            id="car-modele"
+            name="modele"
+            class="input"
+            [class.error]="errors().modele"
+            [ngModel]="form().modele"
+            (ngModelChange)="setField('modele', $event)"
+            placeholder="Ex. M4 Competition"
+            [attr.aria-invalid]="!!errors().modele"
+          />
+          @if (errors().modele) {
+            <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().modele }}</span>
+          }
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="car-prix">Prix TTC (DT) <span class="required">*</span></label>
+          <input
+            id="car-prix"
+            name="prix"
+            class="input"
+            [class.error]="errors().prix"
+            type="number"
+            min="0"
+            [ngModel]="form().prix"
+            (ngModelChange)="setField('prix', ($event ?? '') + '')"
+            placeholder="Ex. 289000"
+            [attr.aria-invalid]="!!errors().prix"
+          />
+          @if (errors().prix) {
+            <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().prix }}</span>
+          }
+        </div>
+        <div class="field">
+          <label class="field-label" for="car-annee">Année <span class="required">*</span></label>
+          <input
+            id="car-annee"
+            name="annee"
+            class="input"
+            [class.error]="errors().annee"
+            type="number"
+            min="1950"
+            [max]="maxYear"
+            [ngModel]="form().annee"
+            (ngModelChange)="setField('annee', ($event ?? '') + '')"
+            [attr.aria-invalid]="!!errors().annee"
+          />
+          @if (errors().annee) {
+            <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().annee }}</span>
+          }
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="car-carburant">Carburant</label>
+          <select
+            id="car-carburant"
+            name="carburant"
+            class="select"
+            [ngModel]="form().carburant"
+            (ngModelChange)="setField('carburant', $event)"
+          >
+            @for (fuel of carburants; track fuel) {
+              <option [value]="fuel">{{ fuel }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="car-etat">État</label>
+          <select id="car-etat" name="etat" class="select" [ngModel]="form().etat" (ngModelChange)="setField('etat', $event)">
+            <option value="Neuve">Neuve</option>
+            <option value="Occasion">Occasion</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="car-categorie">Carrosserie</label>
+          <select
+            id="car-categorie"
+            name="categorie"
+            class="select"
+            [ngModel]="form().categorie"
+            (ngModelChange)="setField('categorie', $event)"
+          >
+            @for (category of categories; track category) {
+              <option [value]="category">{{ category }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="car-transmission">Transmission</label>
+          <select
+            id="car-transmission"
+            name="transmission"
+            class="select"
+            [ngModel]="form().transmission"
+            (ngModelChange)="setField('transmission', $event)"
+          >
+            @for (transmission of transmissions; track transmission) {
+              <option [value]="transmission">{{ transmission }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="car-km">Kilométrage</label>
+          <input
+            id="car-km"
+            name="kilometrage"
+            class="input"
+            [class.error]="errors().kilometrage"
+            type="number"
+            min="0"
+            [ngModel]="form().kilometrage"
+            (ngModelChange)="setField('kilometrage', ($event ?? '') + '')"
+            [attr.aria-invalid]="!!errors().kilometrage"
+          />
+          @if (errors().kilometrage) {
+            <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().kilometrage }}</span>
+          }
+        </div>
+        <div class="field">
+          <label class="field-label" for="car-puissance">Puissance (ch)</label>
+          <input
+            id="car-puissance"
+            name="puissance"
+            class="input"
+            type="number"
+            min="0"
+            [ngModel]="form().puissance"
+            (ngModelChange)="setField('puissance', ($event ?? '') + '')"
+            placeholder="Ex. 204"
+          />
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="car-couleur">Teinte</label>
+          <input
+            id="car-couleur"
+            name="couleur"
+            class="input"
+            [ngModel]="form().couleur"
+            (ngModelChange)="setField('couleur', $event)"
+            placeholder="Ex. Noir Saphir"
+          />
+        </div>
+        <div class="field">
+          <label class="field-label" for="car-date">Date d’arrivage <span class="required">*</span></label>
+          <input
+            id="car-date"
+            name="dateArrivage"
+            class="input"
+            [class.error]="errors().dateArrivage"
+            type="date"
+            [ngModel]="form().dateArrivage"
+            (ngModelChange)="setField('dateArrivage', $event)"
+            [attr.aria-invalid]="!!errors().dateArrivage"
+          />
+          @if (errors().dateArrivage) {
+            <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().dateArrivage }}</span>
+          }
+        </div>
+
+        <div class="field form-span-2">
+          <label class="field-label" for="car-photo">Photo — URL <span class="required">*</span></label>
+          <input
+            id="car-photo"
+            name="photo"
+            class="input"
+            [class.error]="errors().photo"
+            [ngModel]="form().photo"
+            (ngModelChange)="setField('photo', $event)"
+            placeholder="https://… ou /images/voiture.jpg"
+            [attr.aria-invalid]="!!errors().photo"
+          />
+          @if (errors().photo) {
+            <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().photo }}</span>
+          } @else {
+            <span class="field-hint">Utilisez une image au format paysage pour un meilleur rendu sur les cartes.</span>
+          }
+        </div>
+
+        <div class="field form-span-2">
+          <label class="field-label" for="car-description">Description <span class="required">*</span></label>
+          <textarea
+            id="car-description"
+            name="description"
+            class="textarea"
+            [class.error]="errors().description"
+            [ngModel]="form().description"
+            (ngModelChange)="setField('description', $event)"
+            placeholder="Présentez le véhicule, son état, ses points forts et son historique…"
+            [attr.aria-invalid]="!!errors().description"
+          ></textarea>
+          @if (errors().description) {
+            <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().description }}</span>
+          } @else {
+            <span class="field-hint">{{ form().description.length }} caractères</span>
+          }
+        </div>
+      </div>
+
+      <div class="form-section-title">Disponibilité &amp; options</div>
+      <label class="checkbox-row">
+        <input
+          type="checkbox"
+          name="disponible"
+          [ngModel]="form().disponible"
+          (ngModelChange)="setField('disponible', $event)"
+        />
+        <span>Ce véhicule est disponible à la vente et visible comme tel sur le site.</span>
+      </label>
+
+      <div class="options-editor" style="margin-top: 14px">
+        @for (option of form().options; track $index; let index = $index) {
+          <div class="option-edit-row">
+            <input
+              class="input"
+              [name]="'option-nom-' + index"
+              [ngModel]="option.nom"
+              (ngModelChange)="updateOption(index, { nom: $event })"
+              placeholder="Nom de l’option"
+              [attr.aria-label]="'Nom de l’option ' + (index + 1)"
+            />
+            <input
+              class="input"
+              type="number"
+              min="0"
+              [name]="'option-prix-' + index"
+              [ngModel]="option.prix"
+              (ngModelChange)="updateOption(index, { prix: +$event })"
+              placeholder="Prix"
+              [attr.aria-label]="'Prix de l’option ' + (index + 1)"
+            />
+            <label class="option-included-toggle">
+              <input
+                type="checkbox"
+                [name]="'option-inclus-' + index"
+                [ngModel]="option.inclus"
+                (ngModelChange)="updateOption(index, { inclus: $event })"
+              />
+              Inclus
+            </label>
+            <button
+              type="button"
+              class="table-icon-btn danger"
+              (click)="removeOption(index)"
+              [attr.aria-label]="'Supprimer l’option ' + (index + 1)"
+            >
+              <svg lucideIcon="trash-2" [size]="12"></svg>
+            </button>
+          </div>
+        }
+        <button type="button" class="btn btn-outline btn-sm" style="align-self: flex-start; margin-top: 4px" (click)="addOption()">
+          <svg lucideIcon="plus" [size]="12"></svg> Ajouter une option
+        </button>
+        @if (errors().options) {
+          <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().options }}</span>
+        }
+      </div>
+
+      <p class="form-note">
+        <svg lucideIcon="calendar-days" [size]="12"></svg>
+        L’identifiant est généré automatiquement et ne peut pas être modifié. Les données
+        sont conservées après actualisation de la page.
+      </p>
+    </form>
+
+    <ng-container modal-footer>
+      <button type="button" class="btn btn-outline btn-sm" (click)="closeEditor()">Annuler</button>
+      <button type="submit" form="car-form" class="btn btn-sm">
+        {{ editing() ? 'Enregistrer les modifications' : 'Ajouter au catalogue' }}
+      </button>
+    </ng-container>
+  </app-modal>
+}
+
+<!-- ---------- Confirmation de suppression ---------- -->
+@if (toDelete(); as voiture) {
+  <app-modal title="Supprimer ce véhicule ?" subtitle="Cette action est définitive." size="sm" (closed)="toDelete.set(null)">
+    <p class="modal-confirm-copy">
+      Vous êtes sur le point de supprimer <strong>{{ voiture.marque }} {{ voiture.modele }}</strong>
+      (<span class="price-text">{{ voiture.id }}</span>) du catalogue. Les demandes d’essai
+      déjà enregistrées resteront consultables dans le back-office.
+    </p>
+    <ng-container modal-footer>
+      <button type="button" class="btn btn-outline btn-sm" (click)="toDelete.set(null)">Annuler</button>
+      <button type="button" class="btn btn-danger btn-sm" (click)="confirmDelete()">
+        <svg lucideIcon="trash-2" [size]="12"></svg> Supprimer définitivement
+      </button>
+    </ng-container>
+  </app-modal>
+}
