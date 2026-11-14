@@ -1,128 +1,234 @@
-<section class="hero">
-  <div class="hero-grid-lines" aria-hidden="true"></div>
-  <div class="hero-glow" aria-hidden="true"></div>
-  <div class="shell">
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <div class="hero-eyebrow">
-          <span>Showroom automobile</span>
-          <span class="dot"></span>
-          <span>Tunis, Tunisie</span>
-        </div>
-        <h1>
-          Trouvez la voiture
-          <em>qui vous ressemble.</em>
-        </h1>
-        <p class="hero-sub">
-          Neuves ou d’occasion, nos automobiles sont sélectionnées avec exigence,
-          inspectées sur 152 points et livrées partout en Tunisie. Une expérience
-          d’achat aussi soignée que les voitures que nous vous confions.
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn-lg" routerLink="/voitures">
-            Découvrir nos voitures
-            <svg lucideIcon="arrow-right" [size]="15" [strokeWidth]="1.7"></svg>
-          </a>
-          <a class="btn btn-outline btn-lg" routerLink="/comparateur">Comparer les voitures</a>
-        </div>
-        <div class="hero-trust">
-          <span class="hero-trust-item">
-            <svg lucideIcon="shield-check" [size]="14" [strokeWidth]="1.5"></svg> Garantie 12 mois incluse
-          </span>
-          <span class="hero-trust-item">
-            <svg lucideIcon="badge-check" [size]="14" [strokeWidth]="1.5"></svg> 152 points contrôlés
-          </span>
-          <span class="hero-trust-item">
-            <svg lucideIcon="handshake" [size]="14" [strokeWidth]="1.5"></svg> Reprise de votre véhicule
-          </span>
-        </div>
+<!-- ============ Hero cinématique ============ -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-arch" aria-hidden="true">
+    <span class="hero-arch-slab"></span>
+    <span class="hero-arch-line"></span>
+  </div>
+
+  <div class="hero-photo">
+    <img
+      [src]="heroImage"
+      alt="Coupé grand tourisme de luxe exposé dans le showroom SAYARA"
+      fetchpriority="high"
+      (error)="onHeroError($event)"
+    />
+  </div>
+
+  <div class="shell hero-shell">
+    <div class="hero-copy">
+      <div class="hero-eyebrow">
+        <span>Showroom automobile</span>
+        <span class="dot"></span>
+        <span>Tunis, Tunisie</span>
       </div>
-
-      <div class="hero-visual" (mousemove)="onTilt($event)" (mouseleave)="resetTilt()">
-        <div class="hero-float-card top">
-          <span class="hero-float-icon">
-            <svg lucideIcon="shield-check" [size]="16" [strokeWidth]="1.5"></svg>
-          </span>
-          <div>
-            <strong>Inspection SAYARA</strong>
-            <span>152 points certifiés</span>
-          </div>
-        </div>
-
-        <div class="hero-art" [style.--rx]="tilt().x + 'deg'" [style.--ry]="tilt().y + 'deg'">
-          <div class="hero-art-frame" aria-hidden="true"></div>
-          <a class="hero-art-window" routerLink="/voitures" aria-label="Découvrir la collection SAYARA">
-            <img
-              [src]="heroImage"
-              alt="Coupé grand tourisme de luxe exposé dans le showroom SAYARA"
-              (error)="onHeroError($event)"
-            />
-            <div class="hero-art-caption">
-              <div>
-                <div class="caption-name">L’excellence, en mouvement.</div>
-                <div class="caption-meta">Sélection SAYARA · Édition Tunis 2026</div>
-              </div>
-              <span class="caption-price">Sur demande</span>
-            </div>
-          </a>
-        </div>
-
-        <div class="hero-float-card bottom">
-          <span class="hero-float-icon">
-            <svg lucideIcon="sparkles" [size]="15" [strokeWidth]="1.5"></svg>
-          </span>
-          <div>
-            <strong>Sélection certifiée</strong>
-            <span>Financement sur mesure</span>
-          </div>
-        </div>
-
-        <div class="hero-vertical" aria-hidden="true">Collection 2026 — Édition Tunis</div>
+      <h1 id="hero-title">
+        Trouvez la voiture
+        <em>qui vous ressemble.</em>
+      </h1>
+      <p class="hero-sub">
+        Neuves ou d’occasion, nos automobiles sont sélectionnées avec exigence,
+        inspectées sur 152 points et livrées partout en Tunisie. Une expérience
+        d’achat aussi soignée que les voitures que nous vous confions.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-lg" routerLink="/voitures">
+          Découvrir nos voitures
+          <svg lucideIcon="arrow-right" [size]="15" [strokeWidth]="1.7"></svg>
+        </a>
+        <a class="btn btn-outline btn-lg" routerLink="/comparateur">Comparer les voitures</a>
+      </div>
+      <div class="hero-trust">
+        <span class="hero-trust-item">
+          <svg lucideIcon="shield-check" [size]="14" [strokeWidth]="1.5"></svg> Garantie 12 mois incluse
+        </span>
+        <span class="hero-trust-item">
+          <svg lucideIcon="badge-check" [size]="14" [strokeWidth]="1.5"></svg> 152 points contrôlés
+        </span>
+        <span class="hero-trust-item">
+          <svg lucideIcon="handshake" [size]="14" [strokeWidth]="1.5"></svg> Reprise de votre véhicule
+        </span>
       </div>
     </div>
 
-    <div class="hero-foot">
-      <a class="hero-scroll" routerLink="/voitures">
-        <span class="scroll-line"></span>
-        Explorer la collection
+    <nav class="hero-quick theme-dark" aria-label="Accès rapide à la collection">
+      <a routerLink="/voitures">
+        <svg lucideIcon="car-front" [size]="16" [strokeWidth]="1.4"></svg>
+        Toutes les marques
       </a>
-      <div class="hero-foot-meta">
-        <div class="hero-foot-stat">
-          <strong>152</strong>
-          <span>Points de contrôle</span>
-        </div>
-        <div class="hero-foot-divider"></div>
-        <div class="hero-foot-stat">
-          <strong>12 mois</strong>
-          <span>Garantie mécanique</span>
-        </div>
-        <div class="hero-foot-divider"></div>
-        <div class="hero-foot-stat">
-          <strong>24h</strong>
-          <span>Mise en relation</span>
-        </div>
+      <a routerLink="/voitures" [queryParams]="{ etat: 'Neuve' }">
+        <svg lucideIcon="sparkles" [size]="16" [strokeWidth]="1.4"></svg>
+        Nouveautés
+      </a>
+      <a routerLink="/voitures" [queryParams]="{ etat: 'Occasion' }">
+        <svg lucideIcon="badge-check" [size]="16" [strokeWidth]="1.4"></svg>
+        Occasions certifiées
+      </a>
+    </nav>
+
+    <div class="hero-caption theme-dark">
+      <div>
+        <div class="caption-name">L’excellence, en mouvement.</div>
+        <div class="caption-meta">Sélection SAYARA · Édition Tunis 2026</div>
       </div>
+      <span class="caption-price">Sur demande</span>
+    </div>
+  </div>
+
+  <a class="hero-scroll" routerLink="/voitures">
+    <span class="scroll-line"></span>
+    Explorer la collection
+  </a>
+</section>
+
+<!-- ============ Catégories : showroom horizontal ============ -->
+<section class="categories" aria-labelledby="categories-title">
+  <div class="shell categories-shell" appReveal>
+    <div class="categories-head">
+      <span class="eyebrow no-line">Explorer les catégories</span>
+      <h2 id="categories-title" class="categories-title">Trouvez votre match parfait.</h2>
+      <span class="categories-rule" aria-hidden="true"></span>
+      <div class="categories-nav">
+        <button type="button" class="round-btn" aria-label="Catégories précédentes" (click)="catTrack.scrollBy({ left: -340, behavior: 'smooth' })">
+          <svg lucideIcon="chevron-left" [size]="15" [strokeWidth]="1.6"></svg>
+        </button>
+        <button type="button" class="round-btn" aria-label="Catégories suivantes" (click)="catTrack.scrollBy({ left: 340, behavior: 'smooth' })">
+          <svg lucideIcon="chevron-right" [size]="15" [strokeWidth]="1.6"></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="category-track" #catTrack>
+      @for (tile of categoryTiles(); track tile.name) {
+        <a class="category-tile" routerLink="/voitures" [queryParams]="{ categorie: tile.name }">
+          <span class="category-media">
+            <img [src]="tile.photo" [alt]="'Catégorie ' + tile.name" loading="lazy" />
+          </span>
+          <span class="category-foot">
+            <span>
+              <strong>{{ tile.name }}</strong>
+              <small>{{ tile.count }} véhicule{{ tile.count > 1 ? 's' : '' }}</small>
+            </span>
+            <span class="category-arrow" aria-hidden="true">
+              <svg lucideIcon="arrow-right" [size]="13" [strokeWidth]="1.6"></svg>
+            </span>
+          </span>
+        </a>
+      }
     </div>
   </div>
 </section>
 
-<div class="brand-strip" aria-label="Marques disponibles chez SAYARA.TN">
-  <div class="brand-marquee">
-    <div class="brand-track">
+<!-- ============ Dernières arrivées : présentation cinématique ============ -->
+@if (featured(); as car) {
+  <section class="featured theme-dark" aria-labelledby="featured-title">
+    <div class="shell featured-shell" appReveal>
+      <div class="featured-copy">
+        <span class="eyebrow no-line">Dernières arrivées</span>
+        <h2 id="featured-title" class="featured-title">
+          Fraîchement arrivées
+          <em>au showroom.</em>
+        </h2>
+        <p>
+          Notre collection évolue chaque semaine. Découvrez les véhicules qui viennent
+          d’arriver aux Berges du Lac, avant tout le monde.
+        </p>
+        <div class="featured-actions">
+          <a class="btn btn-sm btn-outline" routerLink="/voitures">
+            Voir la collection <svg lucideIcon="arrow-right" [size]="13" [strokeWidth]="1.6"></svg>
+          </a>
+          <a class="btn btn-sm btn-ghost" routerLink="/demande-essai">
+            <svg lucideIcon="calendar-days" [size]="13" [strokeWidth]="1.6"></svg>
+            Réserver un essai
+          </a>
+        </div>
+      </div>
+
+      <div class="featured-stage">
+        <button type="button" class="round-btn round-btn-lg featured-prev" aria-label="Voiture précédente" (click)="stepFeatured(-1)">
+          <svg lucideIcon="chevron-left" [size]="18" [strokeWidth]="1.5"></svg>
+        </button>
+
+        @for (item of [car]; track item.id) {
+          <div class="featured-slide">
+            <a class="featured-image" [routerLink]="['/voitures', item.id]" [attr.aria-label]="'Voir ' + item.marque + ' ' + item.modele">
+              <img [src]="item.photo" [alt]="item.marque + ' ' + item.modele" />
+            </a>
+
+            <div class="featured-info">
+              <span class="featured-brand">{{ item.marque }}</span>
+              <h3>{{ item.modele }}</h3>
+              <p class="featured-meta">
+                {{ item.annee }} · {{ item.transmission ?? 'Automatique' }} · Arrivée {{ item.dateArrivage | dateFr }}
+              </p>
+              <div class="featured-price price-text">{{ item.prix | prix }}</div>
+              <div class="featured-specs">
+                <span><svg lucideIcon="fuel" [size]="13" [strokeWidth]="1.5"></svg> {{ item.carburant }}</span>
+                <span><svg lucideIcon="gauge" [size]="13" [strokeWidth]="1.5"></svg> {{ item.kilometrage | km }}</span>
+                <span class="featured-status" [class.is-off]="!item.disponible">
+                  <i class="status-dot"></i> {{ item.disponible ? 'Disponible' : 'Réservée' }}
+                </span>
+              </div>
+              <div class="featured-buttons">
+                <a class="btn btn-sm" [routerLink]="['/voitures', item.id]">
+                  Voir le détail <svg lucideIcon="arrow-right" [size]="13" [strokeWidth]="1.6"></svg>
+                </a>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline"
+                  [attr.aria-pressed]="featuredCompared()"
+                  (click)="toggleCompareFeatured()"
+                >
+                  <svg lucideIcon="columns-3" [size]="13" [strokeWidth]="1.6"></svg>
+                  {{ featuredCompared() ? 'Dans le comparateur' : 'Comparer' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+
+        <button type="button" class="round-btn round-btn-lg featured-next" aria-label="Voiture suivante" (click)="stepFeatured(1)">
+          <svg lucideIcon="chevron-right" [size]="18" [strokeWidth]="1.5"></svg>
+        </button>
+      </div>
+
+      <div class="featured-thumbs" role="tablist" aria-label="Dernières arrivées">
+        @for (item of latest(); track item.id; let i = $index) {
+          <button
+            type="button"
+            role="tab"
+            class="featured-thumb"
+            [class.is-active]="i === featuredIndex()"
+            [attr.aria-selected]="i === featuredIndex()"
+            [attr.aria-label]="item.marque + ' ' + item.modele"
+            (click)="selectFeatured(i)"
+          >
+            <img [src]="item.photo" alt="" loading="lazy" />
+            <span>{{ item.marque }} {{ item.modele }}</span>
+          </button>
+        }
+      </div>
+    </div>
+  </section>
+}
+
+<!-- ============ Marques ============ -->
+<section class="brands" aria-label="Marques disponibles chez SAYARA.TN">
+  <div class="shell brands-shell" appReveal>
+    <div class="brands-label">
+      <span class="eyebrow no-line">Nos marques</span>
+      <span class="brands-rule" aria-hidden="true"></span>
+    </div>
+    <div class="brands-row">
       @for (brand of brands; track brand) {
         <a class="brand-logo" routerLink="/voitures" [queryParams]="{ marque: brand }">{{ brand }}</a>
       }
     </div>
-    <div class="brand-track" aria-hidden="true">
-      @for (brand of brands; track brand) {
-        <span class="brand-logo">{{ brand }}</span>
-      }
-    </div>
   </div>
-</div>
+</section>
 
+<!-- ============ Sélection du moment ============ -->
 <section class="section">
-  <div class="shell">
+  <div class="shell" appReveal>
     <div class="section-head">
       <div>
         <span class="eyebrow">Voitures populaires · La sélection du moment</span>
@@ -132,7 +238,7 @@
           <em>pas simplement disponibles.</em>
         </h2>
       </div>
-      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 18px">
+      <div class="section-head-side">
         <div class="chips-row" role="group" aria-label="Filtrer la sélection">
           @for (item of filters; track item) {
             <button
@@ -167,14 +273,15 @@
       </div>
     }
 
-    <p class="muted" style="font-size: 9px; margin-top: 18px">
+    <p class="muted fineprint">
       * Financement indicatif sur 60 mois après 20 % d’apport. Sous réserve d’acceptation du dossier.
     </p>
   </div>
 </section>
 
+<!-- ============ Neuf / Occasion ============ -->
 <section class="section section-alt">
-  <div class="shell">
+  <div class="shell" appReveal>
     <div class="section-head">
       <div>
         <span class="eyebrow">Deux façons de choisir</span>
@@ -224,59 +331,11 @@
   </div>
 </section>
 
-<section class="section">
-  <div class="shell">
-    <div class="arrivals-layout">
-      <div class="arrivals-copy">
-        <span class="eyebrow">Dernières arrivées</span>
-        <h2 class="section-title">
-          Fraîchement arrivées
-          <br />
-          <em>au showroom.</em>
-        </h2>
-        <p>
-          Notre collection évolue chaque semaine. Découvrez les véhicules qui viennent
-          d’arriver aux Berges du Lac, avant tout le monde.
-        </p>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px">
-          <a class="btn btn-outline" routerLink="/voitures">
-            <svg lucideIcon="search" [size]="14" [strokeWidth]="1.6"></svg>
-            Rechercher un modèle
-          </a>
-          <a class="btn btn-ghost" routerLink="/demande-essai">
-            <svg lucideIcon="calendar-days" [size]="14" [strokeWidth]="1.6"></svg>
-            Réserver un essai
-          </a>
-        </div>
-      </div>
-
-      <div class="arrivals-list">
-        @for (voiture of latest(); track voiture.id) {
-          <a class="arrival-row" [routerLink]="['/voitures', voiture.id]">
-            <div class="arrival-thumb">
-              <img [src]="voiture.photo" alt="" loading="lazy" />
-            </div>
-            <div class="arrival-main">
-              <h4>{{ voiture.marque }} {{ voiture.modele }}</h4>
-              <span>{{ voiture.annee }} · {{ voiture.carburant }} · Arrivée {{ voiture.dateArrivage | dateFr }}</span>
-            </div>
-            <div class="arrival-price">
-              <strong>{{ voiture.prix | prix }}</strong>
-              <span>{{ voiture.etat ?? 'Sélection' }}</span>
-            </div>
-            <span class="arrival-arrow" aria-hidden="true">
-              <svg lucideIcon="arrow-up-right" [size]="13" [strokeWidth]="1.5"></svg>
-            </span>
-          </a>
-        }
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section section-alt">
-  <div class="shell">
-    <div class="section-head">
+<!-- ============ Pourquoi SAYARA.TN ============ -->
+<section class="why theme-dark">
+  <img class="why-bg" [src]="showroomImage" alt="" loading="lazy" aria-hidden="true" />
+  <div class="shell" appReveal>
+    <div class="why-head">
       <div>
         <span class="eyebrow">La différence SAYARA</span>
         <h2 class="section-title">
@@ -294,7 +353,7 @@
     <div class="why-grid">
       <article class="why-card">
         <span class="why-num">01</span>
-        <span class="why-icon"><svg lucideIcon="search" [size]="17" [strokeWidth]="1.5"></svg></span>
+        <span class="why-icon"><svg lucideIcon="search" [size]="20" [strokeWidth]="1.2"></svg></span>
         <h3>Sélection rigoureuse</h3>
         <p>
           Moins de 3 voitures retenues sur 10 examinées. Nos experts écartent tout
@@ -303,7 +362,7 @@
       </article>
       <article class="why-card">
         <span class="why-num">02</span>
-        <span class="why-icon"><svg lucideIcon="shield-check" [size]="17" [strokeWidth]="1.5"></svg></span>
+        <span class="why-icon"><svg lucideIcon="shield-check" [size]="20" [strokeWidth]="1.2"></svg></span>
         <h3>Garantie 12 mois</h3>
         <p>
           Chaque voiture d’occasion est livrée avec une garantie mécanique SAYARA de
@@ -312,7 +371,7 @@
       </article>
       <article class="why-card">
         <span class="why-num">03</span>
-        <span class="why-icon"><svg lucideIcon="file-check-2" [size]="17" [strokeWidth]="1.5"></svg></span>
+        <span class="why-icon"><svg lucideIcon="file-check-2" [size]="20" [strokeWidth]="1.2"></svg></span>
         <h3>Prix et historique clairs</h3>
         <p>
           Kilométrage, provenance, entretiens, options incluses : tout est documenté et
@@ -321,7 +380,7 @@
       </article>
       <article class="why-card">
         <span class="why-num">04</span>
-        <span class="why-icon"><svg lucideIcon="wrench" [size]="17" [strokeWidth]="1.5"></svg></span>
+        <span class="why-icon"><svg lucideIcon="wrench" [size]="20" [strokeWidth]="1.2"></svg></span>
         <h3>Accompagnement complet</h3>
         <p>
           Reprise, financement, assurance et immatriculation : votre conseiller orchestre
@@ -330,9 +389,9 @@
       </article>
     </div>
 
-    <div style="display: flex; align-items: center; gap: 13px; margin-top: 38px; margin-bottom: 16px">
-      <span class="eyebrow no-line" style="white-space: nowrap">Statistiques du showroom</span>
-      <span style="flex: 1; height: 1px; background: var(--line)" aria-hidden="true"></span>
+    <div class="stats-label">
+      <span class="eyebrow no-line">Statistiques du showroom</span>
+      <span class="stats-rule" aria-hidden="true"></span>
     </div>
     <div class="stats-band">
       <div class="stat-item">
@@ -355,39 +414,42 @@
   </div>
 </section>
 
-<section class="section">
-  <div class="shell">
-    <div class="quote-band">
-      <div class="arrivals-copy">
-        <span class="eyebrow">Ils nous ont fait confiance</span>
-        <div class="quote-mark" aria-hidden="true">“</div>
-        <p class="quote-text">
-          J’ai acheté ma première voiture chez SAYARA. L’équipe a pris le temps de
-          comprendre mon quotidien et mon budget, sans jamais me pousser.
-          <em>Je suis repartie avec la bonne voiture, pas la plus chère.</em>
-        </p>
-        <div class="quote-author">Inès T. — Tunis · Mercedes Classe C</div>
-      </div>
-      <div class="cta-band">
-        <div>
-          <span class="eyebrow">Un projet, une conversation</span>
-          <h2>Votre prochaine voiture vous attend.</h2>
-          <p>
-            Prenez rendez-vous avec un conseiller SAYARA pour une visite privée du
-            showroom ou un essai routier personnalisé.
-          </p>
-        </div>
-        <div class="cta-actions">
-          <a class="btn" routerLink="/demande-essai">
-            <svg lucideIcon="calendar-days" [size]="14" [strokeWidth]="1.6"></svg>
-            Réserver un essai
-          </a>
-          <a href="tel:+21671000000" class="btn btn-outline">
-            <svg lucideIcon="phone" [size]="14" [strokeWidth]="1.6"></svg>
-            +216 71 000 000
-          </a>
-        </div>
-      </div>
+<!-- ============ Témoignage ============ -->
+<section class="section testimonial">
+  <div class="shell-narrow" appReveal>
+    <span class="eyebrow">Ils nous ont fait confiance</span>
+    <div class="quote-mark" aria-hidden="true">“</div>
+    <p class="quote-text">
+      J’ai acheté ma première voiture chez SAYARA. L’équipe a pris le temps de
+      comprendre mon quotidien et mon budget, sans jamais me pousser.
+      <em>Je suis repartie avec la bonne voiture, pas la plus chère.</em>
+    </p>
+    <div class="quote-author">Inès T. — Tunis · Mercedes Classe C</div>
+  </div>
+</section>
+
+<!-- ============ Appel final ============ -->
+<section class="closing theme-dark">
+  <img class="closing-bg" [src]="heroImage" alt="" loading="lazy" aria-hidden="true" (error)="onHeroError($event)" />
+  <div class="shell closing-shell" appReveal>
+    <span class="eyebrow">Un projet, une conversation</span>
+    <h2>
+      Votre route.
+      <em>Votre choix.</em>
+    </h2>
+    <p>
+      Prenez rendez-vous avec un conseiller SAYARA pour une visite privée du
+      showroom ou un essai routier personnalisé.
+    </p>
+    <div class="cta-actions">
+      <a class="btn btn-lg" routerLink="/demande-essai">
+        <svg lucideIcon="calendar-days" [size]="14" [strokeWidth]="1.6"></svg>
+        Réserver un essai
+      </a>
+      <a href="tel:+21671000000" class="btn btn-outline btn-lg">
+        <svg lucideIcon="phone" [size]="14" [strokeWidth]="1.6"></svg>
+        +216 71 000 000
+      </a>
     </div>
   </div>
 </section>
