@@ -23,7 +23,7 @@
 </section>
 
 <div class="shell">
-  <form class="filter-panel" (ngSubmit)="onSubmit()" aria-label="Recherche multicritère dans la collection">
+  <form class="filter-panel" [formRoot]="filtresForm" (submit)="onSubmit()" aria-label="Recherche multicritère dans la collection">
     <div class="filter-main">
       <div class="field">
         <label class="field-label" for="catalog-search">Marque ou modèle</label>
@@ -31,12 +31,10 @@
           <svg lucideIcon="search" [size]="14" [strokeWidth]="1.6"></svg>
           <input
             id="catalog-search"
-            name="search"
             class="input"
             type="search"
             placeholder="Ex. BMW, Classe C, SUV…"
-            [(ngModel)]="search"
-            (ngModelChange)="page.set(1)"
+            [formField]="filtresForm.search"
           />
         </div>
       </div>
@@ -47,22 +45,24 @@
           <svg lucideIcon="coins" [size]="14" [strokeWidth]="1.6"></svg>
           <input
             id="catalog-price"
-            name="maxPrice"
             class="input"
             type="number"
             inputmode="numeric"
-            min="0"
             step="5000"
             placeholder="Tous budgets"
-            [ngModel]="maxPrice()"
-            (ngModelChange)="setMaxPrice($event)"
+            [formField]="filtresForm.prixMax"
           />
         </div>
+        @if (filtresForm.prixMax().invalid() && filtresForm.prixMax().touched()) {
+          @for (err of filtresForm.prixMax().errors(); track $index) {
+            <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ err.message }}</span>
+          }
+        }
       </div>
 
       <div class="field">
         <label class="field-label" for="catalog-brand">Marque</label>
-        <select id="catalog-brand" name="marque" class="select" [(ngModel)]="marque" (ngModelChange)="page.set(1)">
+        <select id="catalog-brand" class="select" [formField]="filtresForm.marque">
           <option value="">Toutes les marques</option>
           @for (brand of brands(); track brand) {
             <option [value]="brand">{{ brand }}</option>
@@ -72,7 +72,7 @@
 
       <div class="field">
         <label class="field-label" for="catalog-fuel">Carburant</label>
-        <select id="catalog-fuel" name="carburant" class="select" [(ngModel)]="carburant" (ngModelChange)="page.set(1)">
+        <select id="catalog-fuel" class="select" [formField]="filtresForm.carburant">
           <option value="">Tous</option>
           @for (fuel of carburants; track fuel) {
             <option [value]="fuel">{{ fuel }}</option>
@@ -89,8 +89,8 @@
         <button
           type="button"
           class="chip"
-          [class.active]="etat() === 'Neuve'"
-          [attr.aria-pressed]="etat() === 'Neuve'"
+          [class.active]="filtresModel().etat === 'Neuve'"
+          [attr.aria-pressed]="filtresModel().etat === 'Neuve'"
           (click)="toggleEtat('Neuve')"
         >
           Neuves
@@ -98,18 +98,16 @@
         <button
           type="button"
           class="chip"
-          [class.active]="etat() === 'Occasion'"
-          [attr.aria-pressed]="etat() === 'Occasion'"
+          [class.active]="filtresModel().etat === 'Occasion'"
+          [attr.aria-pressed]="filtresModel().etat === 'Occasion'"
           (click)="toggleEtat('Occasion')"
         >
           Occasions
         </button>
         <select
-          name="categorie"
           class="select"
           style="width: 140px; min-height: 32px; height: 32px; font-size: 9px; padding: 0 26px 0 10px"
-          [(ngModel)]="categorie"
-          (ngModelChange)="page.set(1)"
+          [formField]="filtresForm.categorie"
           aria-label="Type de carrosserie"
         >
           <option value="">Toutes carrosseries</option>
@@ -124,7 +122,7 @@
           <svg lucideIcon="search" [size]="13" [strokeWidth]="1.7"></svg>
           Rechercher
         </button>
-        @if (hasFilters() || sort() !== 'recent') {
+        @if (hasFilters() || filtresModel().tri !== 'recent') {
           <button type="button" class="btn btn-outline btn-sm" (click)="reset()">
             <svg lucideIcon="rotate-ccw" [size]="12" [strokeWidth]="1.7"></svg>
             Réinitialiser
@@ -145,7 +143,7 @@
       </div>
       <label class="results-sort" for="catalog-sort">
         Trier par
-        <select id="catalog-sort" name="sort" [(ngModel)]="sort" (ngModelChange)="page.set(1)">
+        <select id="catalog-sort" [formField]="filtresForm.tri">
           <option value="recent">Dernières arrivées</option>
           <option value="prix-asc">Prix croissant</option>
           <option value="prix-desc">Prix décroissant</option>
@@ -162,7 +160,7 @@
             <button
               type="button"
               class="chip-close"
-              (click)="clearChip(chip)"
+              (click)="chip.clear()"
               [attr.aria-label]="'Retirer le filtre ' + chip.label"
             >
               <svg lucideIcon="x" [size]="11"></svg>

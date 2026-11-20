@@ -1,12 +1,12 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
-import { map } from 'rxjs';
 import { CarCard } from '../../components/car-card/car-card';
 import { HERO_IMAGE } from '../../data/seed';
+import { Voiture } from '../../models/models';
 import { FORMAT_PIPES } from '../../pipes/format.pipes';
-import { StoreService } from '../../services/store.service';
+import { CompareService } from '../../services/compare.service';
+import { VoitureService } from '../../services/voiture.service';
 
 /** Fiche détaillée d'une voiture : /voitures/:id */
 @Component({
@@ -14,23 +14,40 @@ import { StoreService } from '../../services/store.service';
   imports: [RouterLink, LucideDynamicIcon, CarCard, ...FORMAT_PIPES],
   templateUrl: './car-detail.html',
 })
-export class CarDetail {
-  private readonly store = inject(StoreService);
+export class CarDetail implements OnInit {
+  private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly voitureService = inject(VoitureService);
+  private readonly compareService = inject(CompareService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  /** Identifiant lu dans l'URL */
-  readonly id = toSignal(inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('id') ?? '')), {
-    initialValue: '',
-  });
-
-  readonly voiture = computed(() => this.store.getVoiture(this.id()));
+  /** Voiture affichée (récupérée sur le serveur à partir de l'id de l'URL) */
+  readonly voiture = signal<Voiture | undefined>(undefined);
+  /** Vrai quand la réponse du serveur est arrivée (pour ne pas afficher « 404 » trop tôt) */
+  readonly loaded = signal(false);
   readonly photoIndex = signal(0);
 
-  constructor() {
-    // Revient à la 1ère photo quand on change de voiture
-    effect(() => {
-      this.id();
+  ngOnInit(): void {
+    // On s'abonne aux paramètres pour recharger la fiche quand on clique sur une voiture similaire
+    const subscription = this.activatedRoute.paramMap.subscribe((params) => {
+      const id = params.get('id');
+      this.loaded.set(false);
       this.photoIndex.set(0);
+      if (!id) {
+        this.loaded.set(true);
+        return;
+      }
+      this.voitureService.getVoitureById(id).subscribe({
+        next: (voiture) => {
+          this.voiture.set(voiture);
+          this.loaded.set(true);
+        },
+        error: () => {
+          this.voiture.set(undefined);
+          this.loaded.set(true);
+        },
+      });
     });
+    this.destroyRef.onDestroy(() => subscription.unsubscribe());
   }
 
   readonly photos = computed(() => {
@@ -40,7 +57,10 @@ export class CarDetail {
   });
 
   readonly currentPhoto = computed(() => this.photos()[this.photoIndex()] ?? this.voiture()?.photo ?? '');
-  readonly compared = computed(() => this.store.compareIds().includes(this.id()));
+  readonly compared = computed(() => {
+    const voiture = this.voiture();
+    return !!voiture && this.compareService.ids().includes(voiture.id);
+  });
   readonly optionsIncluded = computed(() => this.voiture()?.options.filter((option) => option.inclus) ?? []);
   readonly optionsExtra = computed(() => this.voiture()?.options.filter((option) => !option.inclus) ?? []);
   readonly extraValue = computed(() => this.optionsExtra().reduce((sum, option) => sum + option.prix, 0));
@@ -49,7 +69,7 @@ export class CarDetail {
   readonly related = computed(() => {
     const voiture = this.voiture();
     if (!voiture) return [];
-    const voitures = this.store.voitures();
+    const voitures = this.voitureService.voitures();
     const similar = voitures.filter(
       (item) => item.id !== voiture.id && (item.categorie === voiture.categorie || item.marque === voiture.marque),
     );
@@ -63,18 +83,6 @@ export class CarDetail {
 
   toggleCompare(): void {
     const voiture = this.voiture();
-    if (!voiture) return;
-    const result = this.store.toggleCompare(voiture.id);
-    if (result === 'added') {
-      this.store.notify('Ajoutée au comparateur', `${voiture.marque} ${voiture.modele} est prête à être comparée.`);
-    } else if (result === 'removed') {
-      this.store.notify('Retirée du comparateur', `${voiture.marque} ${voiture.modele} a été retirée.`, 'info');
-    } else {
-      this.store.notify(
-        'Comparateur complet',
-        'Trois véhicules maximum. Retirez-en un depuis le comparateur pour continuer.',
-        'error',
-      );
-    }
+    if (voiture) this.compareService.toggleVoiture(voiture);
   }
 }

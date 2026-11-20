@@ -1,22 +1,28 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
-import { StoreService } from '../../services/store.service';
-import { EMAIL_PATTERN } from '../../utils/format';
+import { AuthService } from '../../services/auth.service';
+import { ToastService } from '../../services/toast.service';
 import { Logo } from '../logo/logo';
 
 @Component({
   selector: 'app-footer',
-  imports: [RouterLink, FormsModule, LucideDynamicIcon, Logo],
+  imports: [RouterLink, FormRoot, FormField, LucideDynamicIcon, Logo],
   templateUrl: './footer.html',
 })
 export class Footer {
-  protected readonly store = inject(StoreService);
+  private readonly auth = inject(AuthService);
+  private readonly toast = inject(ToastService);
 
   readonly year = new Date().getFullYear();
-  readonly email = signal('');
-  readonly error = signal('');
+
+  /* ---------- Formulaire newsletter (Signal Forms) ---------- */
+  readonly newsletterModel = signal({ email: '' });
+  readonly newsletterForm = form(this.newsletterModel, (path) => {
+    required(path.email, { message: 'Veuillez saisir votre adresse email.' });
+    email(path.email, { message: 'Veuillez saisir une adresse email valide.' });
+  });
 
   readonly links = [
     { label: 'La collection', to: '/voitures', query: {} },
@@ -33,21 +39,11 @@ export class Footer {
   ];
 
   adminLink(): string {
-    return this.store.isAdmin() ? '/admin/dashboard' : '/admin/login';
+    return this.auth.isAdmin() ? '/admin/dashboard' : '/admin/login';
   }
 
-  onEmailChange(value: string): void {
-    this.email.set(value);
-    if (this.error()) this.error.set('');
-  }
-
-  subscribe(): void {
-    if (!EMAIL_PATTERN.test(this.email().trim())) {
-      this.error.set('Veuillez saisir une adresse email valide.');
-      return;
-    }
-    this.error.set('');
-    this.store.notify('Inscription confirmée', 'Vous recevrez nos prochaines arrivées en avant-première.');
-    this.email.set('');
+  onSubscribe(): void {
+    this.toast.notify('Inscription confirmée', 'Vous recevrez nos prochaines arrivées en avant-première.');
+    this.newsletterModel.set({ email: '' });
   }
 }

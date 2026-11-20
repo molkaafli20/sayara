@@ -20,17 +20,17 @@
         <svg lucideIcon="search" [size]="13" [strokeWidth]="1.6"></svg>
         <input
           type="search"
-          [(ngModel)]="search"
+          [formField]="filtresForm.search"
           placeholder="Rechercher par marque, modèle ou ID…"
           aria-label="Rechercher un véhicule"
         />
       </div>
-      <select class="table-filter" [(ngModel)]="filterEtat" aria-label="Filtrer par état">
+      <select class="table-filter" [formField]="filtresForm.etat" aria-label="Filtrer par état">
         <option value="">Tous les états</option>
         <option value="Neuve">Neuves</option>
         <option value="Occasion">Occasions</option>
       </select>
-      <select class="table-filter" [(ngModel)]="filterDispo" aria-label="Filtrer par disponibilité">
+      <select class="table-filter" [formField]="filtresForm.dispo" aria-label="Filtrer par disponibilité">
         <option value="">Toutes disponibilités</option>
         <option value="disponible">Disponibles</option>
         <option value="reservee">Réservées</option>
@@ -138,7 +138,7 @@
     "
     (closed)="closeEditor()"
   >
-    <form id="car-form" (ngSubmit)="submit()" novalidate>
+    <form id="car-form" [formRoot]="voitureForm" (submit)="onSubmit()">
       <div class="id-readonly">
         <span>Identifiant unique</span>
         <code>{{ editing()?.id ?? 'Généré automatiquement à l’enregistrement' }}</code>
@@ -150,32 +150,30 @@
           <label class="field-label" for="car-marque">Marque <span class="required">*</span></label>
           <input
             id="car-marque"
-            name="marque"
             class="input"
-            [class.error]="errors().marque"
-            [ngModel]="form().marque"
-            (ngModelChange)="setField('marque', $event)"
+            [class.error]="voitureForm.marque().invalid() && voitureForm.marque().touched()"
+            [formField]="voitureForm.marque"
             placeholder="Ex. BMW"
-            [attr.aria-invalid]="!!errors().marque"
           />
-          @if (errors().marque) {
-            <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().marque }}</span>
+          @if (voitureForm.marque().invalid() && voitureForm.marque().touched()) {
+            @for (err of voitureForm.marque().errors(); track $index) {
+              <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ err.message }}</span>
+            }
           }
         </div>
         <div class="field">
           <label class="field-label" for="car-modele">Modèle <span class="required">*</span></label>
           <input
             id="car-modele"
-            name="modele"
             class="input"
-            [class.error]="errors().modele"
-            [ngModel]="form().modele"
-            (ngModelChange)="setField('modele', $event)"
+            [class.error]="voitureForm.modele().invalid() && voitureForm.modele().touched()"
+            [formField]="voitureForm.modele"
             placeholder="Ex. M4 Competition"
-            [attr.aria-invalid]="!!errors().modele"
           />
-          @if (errors().modele) {
-            <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().modele }}</span>
+          @if (voitureForm.modele().invalid() && voitureForm.modele().touched()) {
+            @for (err of voitureForm.modele().errors(); track $index) {
+              <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ err.message }}</span>
+            }
           }
         </div>
 
@@ -183,36 +181,31 @@
           <label class="field-label" for="car-prix">Prix TTC (DT) <span class="required">*</span></label>
           <input
             id="car-prix"
-            name="prix"
             class="input"
-            [class.error]="errors().prix"
+            [class.error]="voitureForm.prix().invalid() && voitureForm.prix().touched()"
             type="number"
-            min="0"
-            [ngModel]="form().prix"
-            (ngModelChange)="setField('prix', ($event ?? '') + '')"
+            [formField]="voitureForm.prix"
             placeholder="Ex. 289000"
-            [attr.aria-invalid]="!!errors().prix"
           />
-          @if (errors().prix) {
-            <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().prix }}</span>
+          @if (voitureForm.prix().invalid() && voitureForm.prix().touched()) {
+            @for (err of voitureForm.prix().errors(); track $index) {
+              <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ err.message }}</span>
+            }
           }
         </div>
         <div class="field">
           <label class="field-label" for="car-annee">Année <span class="required">*</span></label>
           <input
             id="car-annee"
-            name="annee"
             class="input"
-            [class.error]="errors().annee"
+            [class.error]="voitureForm.annee().invalid() && voitureForm.annee().touched()"
             type="number"
-            min="1950"
-            [max]="maxYear"
-            [ngModel]="form().annee"
-            (ngModelChange)="setField('annee', ($event ?? '') + '')"
-            [attr.aria-invalid]="!!errors().annee"
+            [formField]="voitureForm.annee"
           />
-          @if (errors().annee) {
-            <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().annee }}</span>
+          @if (voitureForm.annee().invalid() && voitureForm.annee().touched()) {
+            @for (err of voitureForm.annee().errors(); track $index) {
+              <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ err.message }}</span>
+            }
           }
         </div>
 
@@ -220,10 +213,8 @@
           <label class="field-label" for="car-carburant">Carburant</label>
           <select
             id="car-carburant"
-            name="carburant"
             class="select"
-            [ngModel]="form().carburant"
-            (ngModelChange)="setField('carburant', $event)"
+            [formField]="voitureForm.carburant"
           >
             @for (fuel of carburants; track fuel) {
               <option [value]="fuel">{{ fuel }}</option>
@@ -232,7 +223,7 @@
         </div>
         <div class="field">
           <label class="field-label" for="car-etat">État</label>
-          <select id="car-etat" name="etat" class="select" [ngModel]="form().etat" (ngModelChange)="setField('etat', $event)">
+          <select id="car-etat" class="select" [formField]="voitureForm.etat">
             <option value="Neuve">Neuve</option>
             <option value="Occasion">Occasion</option>
           </select>
@@ -242,10 +233,8 @@
           <label class="field-label" for="car-categorie">Carrosserie</label>
           <select
             id="car-categorie"
-            name="categorie"
             class="select"
-            [ngModel]="form().categorie"
-            (ngModelChange)="setField('categorie', $event)"
+            [formField]="voitureForm.categorie"
           >
             @for (category of categories; track category) {
               <option [value]="category">{{ category }}</option>
@@ -256,10 +245,8 @@
           <label class="field-label" for="car-transmission">Transmission</label>
           <select
             id="car-transmission"
-            name="transmission"
             class="select"
-            [ngModel]="form().transmission"
-            (ngModelChange)="setField('transmission', $event)"
+            [formField]="voitureForm.transmission"
           >
             @for (transmission of transmissions; track transmission) {
               <option [value]="transmission">{{ transmission }}</option>
@@ -271,29 +258,24 @@
           <label class="field-label" for="car-km">Kilométrage</label>
           <input
             id="car-km"
-            name="kilometrage"
             class="input"
-            [class.error]="errors().kilometrage"
+            [class.error]="voitureForm.kilometrage().invalid() && voitureForm.kilometrage().touched()"
             type="number"
-            min="0"
-            [ngModel]="form().kilometrage"
-            (ngModelChange)="setField('kilometrage', ($event ?? '') + '')"
-            [attr.aria-invalid]="!!errors().kilometrage"
+            [formField]="voitureForm.kilometrage"
           />
-          @if (errors().kilometrage) {
-            <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().kilometrage }}</span>
+          @if (voitureForm.kilometrage().invalid() && voitureForm.kilometrage().touched()) {
+            @for (err of voitureForm.kilometrage().errors(); track $index) {
+              <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ err.message }}</span>
+            }
           }
         </div>
         <div class="field">
           <label class="field-label" for="car-puissance">Puissance (ch)</label>
           <input
             id="car-puissance"
-            name="puissance"
             class="input"
             type="number"
-            min="0"
-            [ngModel]="form().puissance"
-            (ngModelChange)="setField('puissance', ($event ?? '') + '')"
+            [formField]="voitureForm.puissance"
             placeholder="Ex. 204"
           />
         </div>
@@ -302,10 +284,8 @@
           <label class="field-label" for="car-couleur">Teinte</label>
           <input
             id="car-couleur"
-            name="couleur"
             class="input"
-            [ngModel]="form().couleur"
-            (ngModelChange)="setField('couleur', $event)"
+            [formField]="voitureForm.couleur"
             placeholder="Ex. Noir Saphir"
           />
         </div>
@@ -313,16 +293,15 @@
           <label class="field-label" for="car-date">Date d’arrivage <span class="required">*</span></label>
           <input
             id="car-date"
-            name="dateArrivage"
             class="input"
-            [class.error]="errors().dateArrivage"
+            [class.error]="voitureForm.dateArrivage().invalid() && voitureForm.dateArrivage().touched()"
             type="date"
-            [ngModel]="form().dateArrivage"
-            (ngModelChange)="setField('dateArrivage', $event)"
-            [attr.aria-invalid]="!!errors().dateArrivage"
+            [formField]="voitureForm.dateArrivage"
           />
-          @if (errors().dateArrivage) {
-            <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().dateArrivage }}</span>
+          @if (voitureForm.dateArrivage().invalid() && voitureForm.dateArrivage().touched()) {
+            @for (err of voitureForm.dateArrivage().errors(); track $index) {
+              <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ err.message }}</span>
+            }
           }
         </div>
 
@@ -330,16 +309,15 @@
           <label class="field-label" for="car-photo">Photo — URL <span class="required">*</span></label>
           <input
             id="car-photo"
-            name="photo"
             class="input"
-            [class.error]="errors().photo"
-            [ngModel]="form().photo"
-            (ngModelChange)="setField('photo', $event)"
+            [class.error]="voitureForm.photo().invalid() && voitureForm.photo().touched()"
+            [formField]="voitureForm.photo"
             placeholder="https://… ou /images/voiture.jpg"
-            [attr.aria-invalid]="!!errors().photo"
           />
-          @if (errors().photo) {
-            <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().photo }}</span>
+          @if (voitureForm.photo().invalid() && voitureForm.photo().touched()) {
+            @for (err of voitureForm.photo().errors(); track $index) {
+              <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ err.message }}</span>
+            }
           } @else {
             <span class="field-hint">Utilisez une image au format paysage pour un meilleur rendu sur les cartes.</span>
           }
@@ -349,18 +327,17 @@
           <label class="field-label" for="car-description">Description <span class="required">*</span></label>
           <textarea
             id="car-description"
-            name="description"
             class="textarea"
-            [class.error]="errors().description"
-            [ngModel]="form().description"
-            (ngModelChange)="setField('description', $event)"
+            [class.error]="voitureForm.description().invalid() && voitureForm.description().touched()"
+            [formField]="voitureForm.description"
             placeholder="Présentez le véhicule, son état, ses points forts et son historique…"
-            [attr.aria-invalid]="!!errors().description"
           ></textarea>
-          @if (errors().description) {
-            <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().description }}</span>
+          @if (voitureForm.description().invalid() && voitureForm.description().touched()) {
+            @for (err of voitureForm.description().errors(); track $index) {
+              <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ err.message }}</span>
+            }
           } @else {
-            <span class="field-hint">{{ form().description.length }} caractères</span>
+            <span class="field-hint">{{ voitureModel().description.length }} caractères</span>
           }
         </div>
       </div>
@@ -369,71 +346,66 @@
       <label class="checkbox-row">
         <input
           type="checkbox"
-          name="disponible"
-          [ngModel]="form().disponible"
-          (ngModelChange)="setField('disponible', $event)"
+          [formField]="voitureForm.disponible"
         />
         <span>Ce véhicule est disponible à la vente et visible comme tel sur le site.</span>
       </label>
 
       <div class="options-editor" style="margin-top: 14px">
-        @for (option of form().options; track $index; let index = $index) {
+        @for (option of voitureForm.options; track $index; let index = $index) {
           <div class="option-edit-row">
             <input
               class="input"
-              [name]="'option-nom-' + index"
-              [ngModel]="option.nom"
-              (ngModelChange)="updateOption(index, { nom: $event })"
+              [formField]="option.nom"
               placeholder="Nom de l’option"
               [attr.aria-label]="'Nom de l’option ' + (index + 1)"
             />
             <input
               class="input"
               type="number"
-              min="0"
-              [name]="'option-prix-' + index"
-              [ngModel]="option.prix"
-              (ngModelChange)="updateOption(index, { prix: +$event })"
+              [formField]="option.prix"
               placeholder="Prix"
               [attr.aria-label]="'Prix de l’option ' + (index + 1)"
             />
             <label class="option-included-toggle">
-              <input
-                type="checkbox"
-                [name]="'option-inclus-' + index"
-                [ngModel]="option.inclus"
-                (ngModelChange)="updateOption(index, { inclus: $event })"
-              />
+              <input type="checkbox" [formField]="option.inclus" />
               Inclus
             </label>
             <button
               type="button"
               class="table-icon-btn danger"
-              (click)="removeOption(index)"
+              (click)="onRemoveOption(index)"
               [attr.aria-label]="'Supprimer l’option ' + (index + 1)"
             >
               <svg lucideIcon="trash-2" [size]="12"></svg>
             </button>
           </div>
+          @if (option.nom().invalid() && option.nom().touched()) {
+            @for (err of option.nom().errors(); track $index) {
+              <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ err.message }}</span>
+            }
+          }
+          @if (option.prix().invalid() && option.prix().dirty()) {
+            @for (err of option.prix().errors(); track $index) {
+              <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ err.message }}</span>
+            }
+          }
         }
-        <button type="button" class="btn btn-outline btn-sm" style="align-self: flex-start; margin-top: 4px" (click)="addOption()">
+        <button type="button" class="btn btn-outline btn-sm" style="align-self: flex-start; margin-top: 4px" (click)="onAddOption()">
           <svg lucideIcon="plus" [size]="12"></svg> Ajouter une option
         </button>
-        @if (errors().options) {
-          <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().options }}</span>
-        }
       </div>
 
       <p class="form-note">
         <svg lucideIcon="calendar-days" [size]="12"></svg>
         L’identifiant est généré automatiquement et ne peut pas être modifié. Les données
-        sont conservées après actualisation de la page.
+        sont enregistrées sur le serveur JSON (db.json).
       </p>
     </form>
 
     <ng-container modal-footer>
       <button type="button" class="btn btn-outline btn-sm" (click)="closeEditor()">Annuler</button>
-      <button type="submit" form="car-form" class="btn btn-sm">
+      <button type="submit" form="car-form" class="btn btn-sm" [disabled]="voitureForm().invalid()">
         {{ editing() ? 'Enregistrer les modifications' : 'Ajouter au catalogue' }}
       </button>
     </ng-container>

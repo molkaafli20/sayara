@@ -36,8 +36,8 @@
             <p>
               Merci {{ firstName() }}. Votre demande pour la {{ selectedCar()?.marque }}
               {{ selectedCar()?.modele }} a bien été enregistrée pour le
-              {{ form().dateSouhaitee | dateFr: true }}. Un conseiller SAYARA vous contactera au
-              {{ form().telephone }} sous 24 heures pour confirmer le créneau.
+              {{ demandeModel().dateSouhaitee | dateFr: true }}. Un conseiller SAYARA vous contactera au
+              {{ demandeModel().telephone }} sous 24 heures pour confirmer le créneau.
             </p>
             <div class="request-reference">
               <svg lucideIcon="calendar-days" [size]="13" [strokeWidth]="1.6"></svg>
@@ -58,7 +58,7 @@
             </p>
           </div>
         } @else {
-          <form class="form-card" (ngSubmit)="onSubmit()" novalidate>
+          <form class="form-card" [formRoot]="demandeForm" (submit)="onSubmit()">
             <div class="form-card-head">
               <span class="eyebrow no-line">Formulaire de demande</span>
               <h2 style="margin-top: 10px">Votre essai sur mesure</h2>
@@ -75,13 +75,9 @@
                 </label>
                 <select
                   id="td-voiture"
-                  name="voitureId"
                   class="select"
-                  [class.error]="errors().voitureId"
-                  [ngModel]="form().voitureId"
-                  (ngModelChange)="setField('voitureId', $event)"
-                  [attr.aria-invalid]="!!errors().voitureId"
-                  [attr.aria-describedby]="errors().voitureId ? 'td-voiture-error' : null"
+                  [class.error]="demandeForm.voitureId().invalid() && demandeForm.voitureId().touched()"
+                  [formField]="demandeForm.voitureId"
                 >
                   <option value="">Sélectionnez une voiture</option>
                   @for (voiture of voitures(); track voiture.id) {
@@ -92,10 +88,10 @@
                     </option>
                   }
                 </select>
-                @if (errors().voitureId) {
-                  <span class="field-error" id="td-voiture-error">
-                    <svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().voitureId }}
-                  </span>
+                @if (demandeForm.voitureId().invalid() && demandeForm.voitureId().touched()) {
+                  @for (err of demandeForm.voitureId().errors(); track $index) {
+                    <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ err.message }}</span>
+                  }
                 }
               </div>
 
@@ -105,21 +101,17 @@
                   <svg lucideIcon="user" [size]="14" [strokeWidth]="1.6"></svg>
                   <input
                     id="td-nom"
-                    name="nom"
                     class="input"
-                    [class.error]="errors().nom"
-                    [ngModel]="form().nom"
-                    (ngModelChange)="setField('nom', $event)"
+                    [class.error]="demandeForm.nom().invalid() && demandeForm.nom().touched()"
+                    [formField]="demandeForm.nom"
                     placeholder="Votre prénom et nom"
                     autocomplete="name"
-                    [attr.aria-invalid]="!!errors().nom"
-                    [attr.aria-describedby]="errors().nom ? 'td-nom-error' : null"
                   />
                 </div>
-                @if (errors().nom) {
-                  <span class="field-error" id="td-nom-error">
-                    <svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().nom }}
-                  </span>
+                @if (demandeForm.nom().invalid() && demandeForm.nom().touched()) {
+                  @for (err of demandeForm.nom().errors(); track $index) {
+                    <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ err.message }}</span>
+                  }
                 }
               </div>
 
@@ -129,22 +121,18 @@
                   <svg lucideIcon="phone" [size]="14" [strokeWidth]="1.6"></svg>
                   <input
                     id="td-phone"
-                    name="telephone"
                     class="input"
-                    [class.error]="errors().telephone"
+                    [class.error]="demandeForm.telephone().invalid() && demandeForm.telephone().touched()"
                     type="tel"
-                    [ngModel]="form().telephone"
-                    (ngModelChange)="setField('telephone', $event)"
+                    [formField]="demandeForm.telephone"
                     placeholder="+216 22 145 890"
                     autocomplete="tel"
-                    [attr.aria-invalid]="!!errors().telephone"
-                    [attr.aria-describedby]="errors().telephone ? 'td-phone-error' : null"
                   />
                 </div>
-                @if (errors().telephone) {
-                  <span class="field-error" id="td-phone-error">
-                    <svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().telephone }}
-                  </span>
+                @if (demandeForm.telephone().invalid() && demandeForm.telephone().touched()) {
+                  @for (err of demandeForm.telephone().errors(); track $index) {
+                    <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ err.message }}</span>
+                  }
                 }
               </div>
 
@@ -154,22 +142,18 @@
                   <svg lucideIcon="mail" [size]="14" [strokeWidth]="1.6"></svg>
                   <input
                     id="td-email"
-                    name="email"
                     class="input"
-                    [class.error]="errors().email"
+                    [class.error]="demandeForm.email().invalid() && demandeForm.email().touched()"
                     type="email"
-                    [ngModel]="form().email"
-                    (ngModelChange)="setField('email', $event)"
+                    [formField]="demandeForm.email"
                     placeholder="vous@exemple.tn"
                     autocomplete="email"
-                    [attr.aria-invalid]="!!errors().email"
-                    [attr.aria-describedby]="errors().email ? 'td-email-error' : null"
                   />
                 </div>
-                @if (errors().email) {
-                  <span class="field-error" id="td-email-error">
-                    <svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().email }}
-                  </span>
+                @if (demandeForm.email().invalid() && demandeForm.email().touched()) {
+                  @for (err of demandeForm.email().errors(); track $index) {
+                    <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ err.message }}</span>
+                  }
                 }
               </div>
 
@@ -179,21 +163,16 @@
                   <svg lucideIcon="calendar-days" [size]="14" [strokeWidth]="1.6"></svg>
                   <input
                     id="td-date"
-                    name="dateSouhaitee"
                     class="input"
-                    [class.error]="errors().dateSouhaitee"
+                    [class.error]="demandeForm.dateSouhaitee().invalid() && demandeForm.dateSouhaitee().touched()"
                     type="date"
-                    [min]="today"
-                    [ngModel]="form().dateSouhaitee"
-                    (ngModelChange)="setField('dateSouhaitee', $event)"
-                    [attr.aria-invalid]="!!errors().dateSouhaitee"
-                    [attr.aria-describedby]="errors().dateSouhaitee ? 'td-date-error' : null"
+                    [formField]="demandeForm.dateSouhaitee"
                   />
                 </div>
-                @if (errors().dateSouhaitee) {
-                  <span class="field-error" id="td-date-error">
-                    <svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().dateSouhaitee }}
-                  </span>
+                @if (demandeForm.dateSouhaitee().invalid() && demandeForm.dateSouhaitee().touched()) {
+                  @for (err of demandeForm.dateSouhaitee().errors(); track $index) {
+                    <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ err.message }}</span>
+                  }
                 }
               </div>
 
@@ -203,15 +182,12 @@
                 </label>
                 <textarea
                   id="td-message"
-                  name="message"
                   class="textarea"
-                  maxlength="400"
-                  [ngModel]="form().message"
-                  (ngModelChange)="setField('message', $event.slice(0, 400))"
+                  [formField]="demandeForm.message"
                   placeholder="Précisez l’horaire, le lieu de rendez-vous ou toute question utile…"
                 ></textarea>
                 <span class="field-hint">
-                  {{ form().message.length }}/400 caractères. Nous privilégions les essais en
+                  {{ demandeModel().message.length }}/400 caractères. Nous privilégions les essais en
                   journée, du lundi au samedi.
                 </span>
               </div>
@@ -220,31 +196,33 @@
             <label class="checkbox-row" style="margin-top: 17px">
               <input
                 type="checkbox"
-                name="consent"
-                [ngModel]="form().consent"
-                (ngModelChange)="setField('consent', $event)"
-                [attr.aria-invalid]="!!errors().consent"
+                [formField]="demandeForm.consent"
               />
               <span>
                 J’accepte que SAYARA.TN utilise mes coordonnées pour traiter ma demande
                 d’essai. <span class="required">*</span>
               </span>
             </label>
-            @if (errors().consent) {
-              <span class="field-error" style="margin-top: 6px">
-                <svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().consent }}
-              </span>
+            @if (demandeForm.consent().invalid() && demandeForm.consent().touched()) {
+              @for (err of demandeForm.consent().errors(); track $index) {
+                <span class="field-error" style="margin-top: 6px"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ err.message }}</span>
+              }
             }
 
             <div class="form-actions">
-              <button type="submit" class="btn" [disabled]="submitting()">
+              <button type="submit" class="btn" [disabled]="demandeForm().invalid() || submitting()">
                 {{ submitting() ? 'Enregistrement…' : 'Envoyer ma demande' }}
                 @if (!submitting()) {
                   <svg lucideIcon="arrow-right" [size]="14" [strokeWidth]="1.7"></svg>
                 }
               </button>
-              <button type="button" class="btn btn-outline" (click)="clearForm()">Effacer le formulaire</button>
+              <button type="button" class="btn btn-outline" (click)="resetForm()">Effacer le formulaire</button>
             </div>
+            @if (demandeForm().invalid()) {
+              <p class="field-hint" style="margin-top: 10px">
+                Le bouton s’active quand tous les champs obligatoires (*) sont correctement remplis.
+              </p>
+            }
             <p class="form-note">
               <svg lucideIcon="shield-check" [size]="13" [strokeWidth]="1.6"></svg>
               Vos données sont utilisées uniquement pour le traitement de cette demande.
@@ -287,7 +265,7 @@
                     type="button"
                     class="arrival-row"
                     style="background: none; border: 0; border-bottom: 1px solid var(--line); width: 100%; text-align: left; color: inherit"
-                    (click)="setField('voitureId', voiture.id)"
+                    (click)="chooseCar(voiture.id)"
                   >
                     <span class="arrival-thumb" style="width: 58px; height: 42px">
                       <img [src]="voiture.photo" alt="" />

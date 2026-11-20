@@ -32,6 +32,8 @@ export interface Voiture {
 export interface Admin {
   email: string;
   motDePasse: string;
+  /* Identifiant attribué par le serveur JSON (nécessaire pour PUT /admins/:id) */
+  id?: string;
 }
 
 export type StatutDemande = 'en attente' | 'confirmée' | 'refusée';
@@ -58,8 +60,3 @@ export interface ToastMessage {
   type: 'success' | 'error' | 'info';
 }
 
-/** Résultat d'une action (connexion, changement de mot de passe...) */
-export interface ActionResult {
-  ok: boolean;
-  message: string;
-}

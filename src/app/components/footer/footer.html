@@ -60,27 +60,25 @@
           </div>
         </div>
 
-        <form class="footer-newsletter" (ngSubmit)="subscribe()" novalidate>
+        <form class="footer-newsletter" [formRoot]="newsletterForm" (submit)="onSubscribe()">
           <label class="footer-col-title" for="footer-email" style="margin-bottom: 0">
             Nos arrivées en avant-première
           </label>
           <div class="footer-form">
             <input
               id="footer-email"
-              name="email"
               type="email"
               placeholder="Votre adresse email"
-              [ngModel]="email()"
-              (ngModelChange)="onEmailChange($event)"
-              [attr.aria-invalid]="!!error()"
-              [attr.aria-describedby]="error() ? 'footer-email-error' : null"
+              [formField]="newsletterForm.email"
             />
-            <button type="submit" aria-label="S’inscrire à la newsletter">
+            <button type="submit" aria-label="S’inscrire à la newsletter" [disabled]="newsletterForm().invalid()">
               <svg lucideIcon="arrow-right" [size]="15" [strokeWidth]="1.6"></svg>
             </button>
           </div>
-          @if (error()) {
-            <span id="footer-email-error" class="footer-form-error" role="alert">{{ error() }}</span>
+          @if (newsletterForm.email().invalid() && newsletterForm.email().touched()) {
+            @for (err of newsletterForm.email().errors(); track $index) {
+              <span class="footer-form-error" role="alert">{{ err.message }}</span>
+            }
           }
         </form>
       </div>

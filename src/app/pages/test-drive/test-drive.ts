@@ -1,12 +1,25 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  email,
+  form,
+  FormField,
+  FormRoot,
+  maxLength,
+  minLength,
+  pattern,
+  required,
+  validate,
+} from '@angular/forms/signals';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
 import { FORMAT_PIPES } from '../../pipes/format.pipes';
-import { StoreService } from '../../services/store.service';
-import { EMAIL_PATTERN, todayISO } from '../../utils/format';
+import { DemandeService } from '../../services/demande.service';
+import { ToastService } from '../../services/toast.service';
+import { VoitureService } from '../../services/voiture.service';
+import { todayISO } from '../../utils/format';
 
-interface FormState {
+/** Modèle de données du formulaire de demande d'essai */
+interface DemandeForm {
   voitureId: string;
   nom: string;
   telephone: string;
@@ -16,9 +29,7 @@ interface FormState {
   consent: boolean;
 }
 
-type FormErrors = Partial<Record<keyof FormState, string>>;
-
-const initialForm = (voitureId = ''): FormState => ({
+const emptyDemande = (voitureId = ''): DemandeForm => ({
   voitureId,
   nom: '',
   telephone: '',
@@ -31,89 +42,96 @@ const initialForm = (voitureId = ''): FormState => ({
 /** Formulaire de demande d'essai routier : /demande-essai?voiture=V-2026-001 */
 @Component({
   selector: 'app-test-drive',
-  imports: [RouterLink, FormsModule, LucideDynamicIcon, ...FORMAT_PIPES],
+  imports: [RouterLink, FormRoot, FormField, LucideDynamicIcon, ...FORMAT_PIPES],
   templateUrl: './test-drive.html',
 })
-export class TestDrive {
-  private readonly store = inject(StoreService);
+export class TestDrive implements OnInit {
+  private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly voitureService = inject(VoitureService);
+  private readonly demandeService = inject(DemandeService);
+  private readonly toast = inject(ToastService);
 
-  readonly voitures = this.store.voitures;
+  readonly voitures = this.voitureService.voitures;
   readonly today = todayISO();
 
-  readonly form = signal<FormState>(initialForm(this.preselectedId()));
-  readonly errors = signal<FormErrors>({});
+  /* ---------- 1. Modèle de données ---------- */
+  readonly demandeModel = signal<DemandeForm>(emptyDemande());
+
+  /* ---------- 2. Modèle de formulaire + règles de validation ---------- */
+  readonly demandeForm = form(this.demandeModel, (path) => {
+    required(path.voitureId, { message: 'Veuillez sélectionner le véhicule à essayer.' });
+    validate(path.voitureId, ({ value }) => {
+      const voiture = this.voitureService.findVoiture(value());
+      return voiture && !voiture.disponible
+        ? { kind: 'reservee', message: 'Ce véhicule est réservé, choisissez-en un autre.' }
+        : undefined;
+    });
+    required(path.nom, { message: 'Le nom est obligatoire.' });
+    minLength(path.nom, 3, { message: 'Indiquez votre nom complet (3 caractères minimum).' });
+    required(path.telephone, { message: 'Le téléphone est obligatoire.' });
+    pattern(path.telephone, /^\+?[0-9][0-9\s.-]{7,}$/, {
+      message: 'Saisissez un numéro valide, par exemple +216 22 145 890.',
+    });
+    email(path.email, { message: 'Cette adresse email semble invalide.' });
+    required(path.dateSouhaitee, { message: 'Choisissez une date souhaitée pour votre essai.' });
+    validate(path.dateSouhaitee, ({ value }) =>
+      value() && value() < todayISO()
+        ? { kind: 'datePassee', message: 'La date doit être aujourd’hui ou ultérieure.' }
+        : undefined,
+    );
+    maxLength(path.message, 400, { message: '400 caractères maximum.' });
+    required(path.consent, { message: 'Votre accord est nécessaire pour enregistrer la demande.' });
+  });
+
   readonly reference = signal('');
   readonly submitting = signal(false);
 
-  readonly selectedCar = computed(() => this.store.getVoiture(this.form().voitureId));
-  readonly suggestions = computed(() => this.voitures().slice(0, 3));
-  readonly firstName = computed(() => this.form().nom.split(' ')[0]);
+  readonly selectedCar = computed(() => this.voitureService.findVoiture(this.demandeModel().voitureId));
+  readonly suggestions = computed(() => this.voitures().filter((v) => v.disponible).slice(0, 3));
+  readonly firstName = computed(() => this.demandeModel().nom.split(' ')[0]);
 
-  /** Voiture choisie depuis une fiche ou le comparateur (seulement si disponible) */
-  private preselectedId(): string {
-    const id = inject(ActivatedRoute).snapshot.queryParamMap.get('voiture') ?? '';
-    return this.store.voitures().some((voiture) => voiture.id === id && voiture.disponible) ? id : '';
+  ngOnInit(): void {
+    // Voiture choisie depuis une fiche ou le comparateur : /demande-essai?voiture=V-2026-001
+    const voitureId = this.activatedRoute.snapshot.queryParamMap.get('voiture');
+    if (voitureId) this.demandeForm.voitureId().value.set(voitureId);
   }
 
-  setField<K extends keyof FormState>(field: K, value: FormState[K]): void {
-    this.form.update((previous) => ({ ...previous, [field]: value }));
-    this.errors.update((previous) => ({ ...previous, [field]: undefined }));
-  }
-
-  private validate(): FormErrors {
-    const form = this.form();
-    const next: FormErrors = {};
-    if (!form.voitureId) next.voitureId = 'Veuillez sélectionner le véhicule à essayer.';
-    if (form.nom.trim().length < 3) next.nom = 'Indiquez votre nom complet (3 caractères minimum).';
-    if (!/^[0-9+()\s.-]{8,}$/.test(form.telephone.trim()) || form.telephone.replace(/\D/g, '').length < 8) {
-      next.telephone = 'Saisissez un numéro tunisien valide, par exemple +216 22 145 890.';
-    }
-    if (form.email.trim() && !EMAIL_PATTERN.test(form.email.trim())) {
-      next.email = 'Cette adresse email semble invalide.';
-    }
-    if (!form.dateSouhaitee) {
-      next.dateSouhaitee = 'Choisissez une date souhaitée pour votre essai.';
-    } else if (form.dateSouhaitee < todayISO()) {
-      next.dateSouhaitee = 'La date doit être aujourd’hui ou ultérieure.';
-    }
-    if (!form.consent) {
-      next.consent = 'Votre accord est nécessaire pour enregistrer la demande.';
-    }
-    return next;
+  /** Choix rapide d'une voiture dans la colonne de droite */
+  chooseCar(id: string): void {
+    this.demandeForm.voitureId().value.set(id);
   }
 
   onSubmit(): void {
-    const nextErrors = this.validate();
-    this.errors.set(nextErrors);
-    if (Object.keys(nextErrors).length > 0) {
-      this.store.notify('Formulaire incomplet', 'Vérifiez les champs signalés puis réessayez.', 'error');
-      return;
-    }
-
+    const data = this.demandeModel();
     this.submitting.set(true);
-    setTimeout(() => {
-      const form = this.form();
-      const demande = this.store.addDemande({
-        voitureId: form.voitureId,
-        nom: form.nom.trim(),
-        telephone: form.telephone.trim(),
-        email: form.email.trim() || undefined,
-        dateSouhaitee: form.dateSouhaitee,
-        message: form.message.trim() || undefined,
+    this.demandeService
+      .addDemande({
+        voitureId: data.voitureId,
+        nom: data.nom.trim(),
+        telephone: data.telephone.trim(),
+        email: data.email.trim() || undefined,
+        dateSouhaitee: data.dateSouhaitee,
+        message: data.message.trim() || undefined,
+      })
+      .subscribe({
+        next: (demande) => {
+          this.reference.set(demande.id);
+          this.submitting.set(false);
+          this.toast.notify('Demande envoyée', `Référence ${demande.id} — un conseiller vous répond sous 24 h.`);
+        },
+        error: () => {
+          this.submitting.set(false);
+          this.toast.serverError();
+        },
       });
-      this.reference.set(demande.id);
-      this.submitting.set(false);
-      this.store.notify('Demande envoyée', `Référence ${demande.id} — un conseiller vous répond sous 24 h.`, 'success');
-    }, 380);
   }
 
-  clearForm(): void {
-    this.form.set(initialForm());
-    this.errors.set({});
+  resetForm(): void {
+    this.demandeModel.set(emptyDemande());
   }
 
   newRequest(): void {
-    this.form.set(initialForm());
+    this.resetForm();
     this.reference.set('');
   }
 }

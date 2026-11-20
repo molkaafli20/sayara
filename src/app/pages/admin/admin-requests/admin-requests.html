@@ -31,18 +31,18 @@
         <svg lucideIcon="search" [size]="13" [strokeWidth]="1.6"></svg>
         <input
           type="search"
-          [(ngModel)]="search"
+          [formField]="filtresForm.search"
           placeholder="Rechercher un client, un véhicule, un ID…"
           aria-label="Rechercher une demande d’essai"
         />
       </div>
-      <select class="table-filter" [(ngModel)]="filterStatut" aria-label="Filtrer par statut">
+      <select class="table-filter" [formField]="filtresForm.statut" aria-label="Filtrer par statut">
         <option value="">Tous les statuts</option>
         @for (statut of statuts; track statut) {
           <option [value]="statut">{{ statut }}</option>
         }
       </select>
-      <select class="table-filter" [(ngModel)]="filterVoiture" aria-label="Filtrer par véhicule">
+      <select class="table-filter" [formField]="filtresForm.voitureId" aria-label="Filtrer par véhicule">
         <option value="">Tous les véhicules</option>
         @for (voiture of voitures(); track voiture.id) {
           <option [value]="voiture.id">{{ voiture.marque }} {{ voiture.modele }}</option>
@@ -130,12 +130,11 @@
                 <select
                   class="status-select"
                   [class]="statusClass(demande.statut)"
-                  [ngModel]="demande.statut"
-                  (ngModelChange)="changeStatus(demande, $event)"
+                  (change)="changeStatus(demande, $any($event.target).value)"
                   [attr.aria-label]="'Modifier le statut de la demande ' + demande.id"
                 >
                   @for (statut of statuts; track statut) {
-                    <option [value]="statut">{{ statut }}</option>
+                    <option [value]="statut" [selected]="demande.statut === statut">{{ statut }}</option>
                   }
                 </select>
               </td>

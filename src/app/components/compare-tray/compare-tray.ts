@@ -1,7 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
-import { StoreService } from '../../services/store.service';
+import { CompareService } from '../../services/compare.service';
+import { VoitureService } from '../../services/voiture.service';
 import { currentPath } from '../../utils/current-path';
 
 /** Barre flottante listant les voitures ajoutées au comparateur. */
@@ -20,7 +21,7 @@ import { currentPath } from '../../utils/current-path';
               <button
                 type="button"
                 class="compare-tray-remove"
-                (click)="store.removeCompare(voiture.id)"
+                (click)="compareService.remove(voiture.id)"
                 [attr.aria-label]="'Retirer ' + voiture.modele + ' du comparateur'"
               >
                 <svg lucideIcon="x" [size]="11"></svg>
@@ -31,7 +32,7 @@ import { currentPath } from '../../utils/current-path';
             <span class="compare-placeholder">Ajoutez une 2ᵉ voiture pour comparer.</span>
           }
         </div>
-        <button type="button" class="text-button" (click)="store.clearCompare()">Effacer</button>
+        <button type="button" class="text-button" (click)="compareService.clear()">Effacer</button>
         <a class="btn btn-sm" routerLink="/comparateur">
           Comparer <svg lucideIcon="arrow-right" [size]="13"></svg>
         </a>
@@ -40,15 +41,16 @@ import { currentPath } from '../../utils/current-path';
   `,
 })
 export class CompareTray {
-  protected readonly store = inject(StoreService);
+  protected readonly compareService = inject(CompareService);
+  private readonly voitureService = inject(VoitureService);
   private readonly path = currentPath();
 
   readonly selected = computed(() => {
-    const ids = this.store.compareIds();
-    return this.store.voitures().filter((voiture) => ids.includes(voiture.id));
+    const ids = this.compareService.ids();
+    return this.voitureService.voitures().filter((voiture) => ids.includes(voiture.id));
   });
 
   readonly visible = computed(
-    () => this.store.compareIds().length > 0 && this.path() !== '/comparateur',
+    () => this.compareService.ids().length > 0 && this.path() !== '/comparateur',
   );
 }

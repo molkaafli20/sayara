@@ -2,7 +2,9 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
 import { FORMAT_PIPES } from '../../../pipes/format.pipes';
-import { StoreService } from '../../../services/store.service';
+import { AuthService } from '../../../services/auth.service';
+import { DemandeService } from '../../../services/demande.service';
+import { VoitureService } from '../../../services/voiture.service';
 import { statutBadgeClass } from '../../../utils/format';
 
 /** Tableau de bord : chiffres clés, graphiques et dernières demandes. */
@@ -12,9 +14,11 @@ import { statutBadgeClass } from '../../../utils/format';
   templateUrl: './dashboard.html',
 })
 export class Dashboard {
-  protected readonly store = inject(StoreService);
-  readonly voitures = this.store.voitures;
-  readonly demandes = this.store.demandes;
+  private readonly auth = inject(AuthService);
+  private readonly voitureService = inject(VoitureService);
+  private readonly demandeService = inject(DemandeService);
+  readonly voitures = this.voitureService.voitures;
+  readonly demandes = this.demandeService.demandes;
   readonly statutBadgeClass = statutBadgeClass;
 
   readonly today = new Date().toLocaleDateString('fr-FR', {
@@ -24,7 +28,7 @@ export class Dashboard {
     year: 'numeric',
   });
 
-  readonly userName = computed(() => this.store.sessionEmail()?.split('@')[0] ?? 'Admin');
+  readonly userName = computed(() => this.auth.email()?.split('@')[0] ?? 'Admin');
 
   readonly available = computed(() => this.voitures().filter((v) => v.disponible).length);
   readonly pending = computed(() => this.demandes().filter((d) => d.statut === 'en attente').length);
@@ -50,7 +54,7 @@ export class Dashboard {
     const counts = new Map<string, number>();
     this.demandes().forEach((d) => counts.set(d.voitureId, (counts.get(d.voitureId) ?? 0) + 1));
     return Array.from(counts.entries())
-      .map(([id, count]) => ({ count, voiture: this.store.getVoiture(id) }))
+      .map(([id, count]) => ({ count, voiture: this.voitureService.findVoiture(id) }))
       .filter((entry) => entry.voiture)
       .sort((a, b) => b.count - a.count)
       .slice(0, 4);
@@ -64,7 +68,7 @@ export class Dashboard {
           new Date(b.createdAt ?? b.dateSouhaitee).getTime() - new Date(a.createdAt ?? a.dateSouhaitee).getTime(),
       )
       .slice(0, 5)
-      .map((demande) => ({ demande, car: this.store.getVoiture(demande.voitureId) })),
+      .map((demande) => ({ demande, car: this.voitureService.findVoiture(demande.voitureId) })),
   );
 
   /** Fond du graphique en anneau (conic-gradient) */

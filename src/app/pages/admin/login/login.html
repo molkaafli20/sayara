@@ -35,7 +35,7 @@
         </p>
       </div>
 
-      <form class="login-form" (ngSubmit)="onSubmit()" novalidate>
+      <form class="login-form" [formRoot]="loginForm" (submit)="onSubmit()">
         @if (formError()) {
           <div class="login-error" role="alert">
             <svg lucideIcon="alert-circle" [size]="14" [strokeWidth]="1.7"></svg>
@@ -49,22 +49,18 @@
             <svg lucideIcon="mail" [size]="14" [strokeWidth]="1.6"></svg>
             <input
               id="admin-email"
-              name="email"
               class="input"
-              [class.error]="errors().email"
+              [class.error]="loginForm.email().invalid() && loginForm.email().touched()"
               type="email"
-              [ngModel]="email()"
-              (ngModelChange)="onEmailChange($event)"
+              [formField]="loginForm.email"
               placeholder="admin@sayara.tn"
               autocomplete="username"
-              [attr.aria-invalid]="!!errors().email"
-              [attr.aria-describedby]="errors().email ? 'admin-email-error' : null"
             />
           </div>
-          @if (errors().email) {
-            <span class="field-error" id="admin-email-error">
-              <svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().email }}
-            </span>
+          @if (loginForm.email().invalid() && loginForm.email().touched()) {
+            @for (err of loginForm.email().errors(); track $index) {
+              <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ err.message }}</span>
+            }
           }
         </div>
 
@@ -74,17 +70,13 @@
             <svg lucideIcon="lock-keyhole" [size]="14" [strokeWidth]="1.6"></svg>
             <input
               id="admin-password"
-              name="password"
               class="input"
-              [class.error]="errors().password"
+              [class.error]="loginForm.motDePasse().invalid() && loginForm.motDePasse().touched()"
               [type]="showPassword() ? 'text' : 'password'"
-              [ngModel]="password()"
-              (ngModelChange)="onPasswordChange($event)"
+              [formField]="loginForm.motDePasse"
               placeholder="Votre mot de passe"
               autocomplete="current-password"
               style="padding-right: 42px"
-              [attr.aria-invalid]="!!errors().password"
-              [attr.aria-describedby]="errors().password ? 'admin-password-error' : null"
             />
             <button
               type="button"
@@ -99,14 +91,14 @@
               }
             </button>
           </div>
-          @if (errors().password) {
-            <span class="field-error" id="admin-password-error">
-              <svg lucideIcon="alert-circle" [size]="11"></svg> {{ errors().password }}
-            </span>
+          @if (loginForm.motDePasse().invalid() && loginForm.motDePasse().touched()) {
+            @for (err of loginForm.motDePasse().errors(); track $index) {
+              <span class="field-error"><svg lucideIcon="alert-circle" [size]="11"></svg> {{ err.message }}</span>
+            }
           }
         </div>
 
-        <button type="submit" class="btn btn-block" [disabled]="submitting()">
+        <button type="submit" class="btn btn-block" [disabled]="loginForm().invalid() || submitting()">
           {{ submitting() ? 'Connexion en cours…' : 'Accéder au back-office' }}
           @if (!submitting()) {
             <svg lucideIcon="arrow-right" [size]="14" [strokeWidth]="1.7"></svg>

@@ -54,24 +54,6 @@ export function todayISO(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-export function nextVoitureId(ids: string[]): string {
-  const year = new Date().getFullYear();
-  const highest = ids.reduce((max, id) => {
-    const parts = id.split('-');
-    const numeric = Number(parts[parts.length - 1]);
-    return Number.isFinite(numeric) ? Math.max(max, numeric) : max;
-  }, 0);
-  return `V-${year}-${String(highest + 1).padStart(3, '0')}`;
-}
-
-export function nextDemandeId(ids: string[]): string {
-  const highest = ids.reduce((max, id) => {
-    const numeric = Number(id.replace(/\D/g, ''));
-    return Number.isFinite(numeric) ? Math.max(max, numeric) : max;
-  }, 1000);
-  return `D-${highest + 1}`;
-}
-
 /** Expression régulière simple de validation d'email (utilisée dans les formulaires) */
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 

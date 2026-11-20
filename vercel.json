@@ -3,5 +3,11 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "dist/Sayara/browser",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.csr.html" }]
+  "functions": {
+    "api/index.js": { "includeFiles": "db.json" }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index?path=$1" },
+    { "source": "/((?!api/).*)", "destination": "/index.csr.html" }
+  ]
 }

@@ -8,40 +8,34 @@ import { Compare } from './pages/compare/compare';
 import { TestDrive } from './pages/test-drive/test-drive';
 import { About } from './pages/about/about';
 import { NotFound } from './pages/not-found/not-found';
+import { Login } from './pages/admin/login/login';
+import { AdminLayout } from './pages/admin/admin-layout/admin-layout';
+import { Dashboard } from './pages/admin/dashboard/dashboard';
+import { AdminCars } from './pages/admin/admin-cars/admin-cars';
+import { AdminRequests } from './pages/admin/admin-requests/admin-requests';
+import { AdminPassword } from './pages/admin/admin-password/admin-password';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
 
-  /* ---------- Back office (protégé par adminGuard, chargé à la demande) ---------- */
+  /* ---------- Back office (routes enfants protégées par adminGuard) ---------- */
   {
     path: 'admin/login',
-    loadComponent: () => import('./pages/admin/login/login').then((m) => m.Login),
+    component: Login,
     canActivate: [guestGuard],
     title: 'SAYARA.TN — Espace administrateur',
   },
   {
     path: 'admin',
-    loadComponent: () => import('./pages/admin/admin-layout/admin-layout').then((m) => m.AdminLayout),
+    component: AdminLayout,
     canActivate: [adminGuard],
     title: 'SAYARA.TN — Espace administrateur',
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-      {
-        path: 'dashboard',
-        loadComponent: () => import('./pages/admin/dashboard/dashboard').then((m) => m.Dashboard),
-      },
-      {
-        path: 'voitures',
-        loadComponent: () => import('./pages/admin/admin-cars/admin-cars').then((m) => m.AdminCars),
-      },
-      {
-        path: 'demandes',
-        loadComponent: () => import('./pages/admin/admin-requests/admin-requests').then((m) => m.AdminRequests),
-      },
-      {
-        path: 'password',
-        loadComponent: () => import('./pages/admin/admin-password/admin-password').then((m) => m.AdminPassword),
-      },
+      { path: 'dashboard', title: 'SAYARA.TN — Tableau de bord', component: Dashboard },
+      { path: 'voitures', title: 'SAYARA.TN — Véhicules', component: AdminCars },
+      { path: 'demandes', title: 'SAYARA.TN — Demandes d’essai', component: AdminRequests },
+      { path: 'password', title: 'SAYARA.TN — Mot de passe', component: AdminPassword },
       { path: '**', redirectTo: 'dashboard' },
     ],
   },

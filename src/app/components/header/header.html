@@ -19,22 +19,22 @@
       <a
         class="compare-pill"
         routerLink="/comparateur"
-        [attr.aria-label]="'Ouvrir le comparateur, ' + store.compareIds().length + ' voiture(s) sélectionnée(s)'"
+        [attr.aria-label]="'Ouvrir le comparateur, ' + compareService.ids().length + ' voiture(s) sélectionnée(s)'"
       >
         <svg lucideIcon="columns-3" [size]="14" [strokeWidth]="1.5"></svg>
         <span class="hide-mobile">Comparer</span>
-        @if (store.compareIds().length > 0) {
-          <span class="compare-count">{{ store.compareIds().length }}</span>
+        @if (compareService.ids().length > 0) {
+          <span class="compare-count">{{ compareService.ids().length }}</span>
         }
       </a>
 
       <a
         class="icon-button"
         [routerLink]="adminLink()"
-        [title]="store.isAdmin() ? 'Ouvrir le back-office' : 'Espace administrateur'"
-        [attr.aria-label]="store.isAdmin() ? 'Ouvrir le back-office' : 'Espace administrateur'"
+        [title]="auth.isAdmin() ? 'Ouvrir le back-office' : 'Espace administrateur'"
+        [attr.aria-label]="auth.isAdmin() ? 'Ouvrir le back-office' : 'Espace administrateur'"
       >
-        @if (store.isAdmin()) {
+        @if (auth.isAdmin()) {
           <svg lucideIcon="shield-check" [size]="16" [strokeWidth]="1.5"></svg>
         } @else {
           <svg lucideIcon="lock-keyhole" [size]="15" [strokeWidth]="1.5"></svg>
@@ -87,7 +87,7 @@
       </a>
       <a class="btn btn-outline" routerLink="/comparateur" (click)="menuOpen.set(false)">
         <svg lucideIcon="columns-3" [size]="14" [strokeWidth]="1.6"></svg>
-        Comparer ({{ store.compareIds().length }})
+        Comparer ({{ compareService.ids().length }})
       </a>
       <a class="btn btn-ghost" [routerLink]="adminLink()" (click)="menuOpen.set(false)">
         <svg lucideIcon="lock-keyhole" [size]="13" [strokeWidth]="1.5"></svg>

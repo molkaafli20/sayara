@@ -625,6 +625,7 @@
   ],
   "admins": [
     {
+      "id": "1",
       "email": "admin@sayara.tn",
       "motDePasse": "Sayara2026"
     }

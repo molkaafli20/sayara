@@ -9,12 +9,22 @@
 
 ## 1. Lancer le projet
 
+Le site lit et enregistre ses données sur un **serveur JSON** (fichier `db.json`).
+Il faut donc **deux terminaux** :
+
 ```bash
-npm install      # à faire une fois (et après chaque git pull qui modifie package.json)
-ng serve         # puis ouvrir http://localhost:4200
-ng build         # build de production (dossier dist/)
-ng test          # tests unitaires
+npm install          # à faire une fois (et après chaque git pull qui modifie package.json)
+
+# Terminal 1 : serveur JSON (API REST sur http://localhost:3000)
+npm run server       # = json-server db.json --port 3000
+
+# Terminal 2 : application Angular
+ng serve             # puis ouvrir http://localhost:4200
 ```
+
+Vérification du serveur : http://localhost:3000/voitures
+
+Autres commandes : `ng build` (build de production, dossier `dist/`), `ng test` (tests unitaires).
 
 ### Compte administrateur de démonstration
 
@@ -23,8 +33,9 @@ ng test          # tests unitaires
 | Email | `admin@sayara.tn` |
 | Mot de passe | `Sayara2026` |
 
-Le compte peut être modifié depuis **Administration → Mot de passe**. Le bouton
-« Pré-remplir » de la page de connexion facilite la démonstration.
+Le mot de passe peut être modifié depuis **Administration → Mot de passe** (il est
+enregistré dans la collection `admins` de `db.json`). Le bouton « Pré-remplir » de la page
+de connexion facilite la démonstration.
 
 ### Routes (`src/app/app.routes.ts`)
 
@@ -42,21 +53,22 @@ Le compte peut être modifié depuis **Administration → Mot de passe**. Le bou
 | `/admin/demandes` | Protégé | `AdminRequests` — Suivi des demandes d'essai |
 | `/admin/password` | Protégé | `AdminPassword` — Changement de mot de passe |
 
-Les pages d'administration sont chargées à la demande (`loadComponent`).
+Les pages d'administration sont des **routes enfants** de `/admin` (affichées dans le `<router-outlet>` de `AdminLayout`).
 
 ### Organisation du code (`src/app/`)
 
 ```
-models/        Interfaces TypeScript : Voiture, DemandeEssai, Admin...
-data/seed.ts   Données de démonstration (12 voitures, 8 demandes, 1 admin)
-services/      StoreService (données + localStorage, signaux) et ToastService (notifications)
+models/        Interfaces TypeScript : Voiture, OptionVoiture, Admin, DemandeEssai...
+services/      Services (@Service) : VoitureService, DemandeService, AuthService,
+               CompareService, ToastService
 guards/        adminGuard / guestGuard (protection des routes admin)
 pipes/         prix, dateFr, km, mensualite
-utils/         Fonctions de formatage et de calcul
+utils/         Fonctions de formatage
+data/seed.ts   Constantes (images, marques, carburants, carrosseries)
 components/    Header, Footer, Logo, CarCard, CompareTray, Modal, Toasts
 layouts/       PublicLayout (en-tête + page + pied de page)
 pages/         Pages publiques et pages admin (pages/admin/...)
-icons.ts       Icônes Lucide utilisées (paquet @lucide/angular)
+environments/  URL de l'API : http://localhost:3000 (ng serve) ou /api (site déployé)
 ```
 
 Tous les styles sont dans `src/styles.css` (globaux).
@@ -112,27 +124,28 @@ Tous les styles sont dans `src/styles.css` (globaux).
 
 ---
 
-## 3. Données et persistance
+## 3. Données : serveur JSON + HttpClient
 
-Le projet contient douze véhicules réalistes (BMW, Mercedes-Benz, Audi,
-Porsche, Peugeot, Renault, Volkswagen, Range Rover, Tesla, Volvo, Dacia) et huit
-demandes d'essai de démonstration.
+Le fichier **`db.json`** (racine du projet) contient les trois collections :
+`voitures` (12 véhicules), `demandesEssai` (8 demandes) et `admins` (1 compte).
 
-Le fichier **`db.json`** (racine du projet) regroupe les trois collections
-attendues — `voitures`, `demandesEssai` et `admins` — et peut être utilisé
-directement avec JSON Server dans une version backend :
+| Opération | Requête HTTP | Méthode du service |
+| --- | --- | --- |
+| Liste des voitures | `GET /voitures` | `VoitureService.getVoitures()` |
+| Détail d'une voiture | `GET /voitures/:id` | `VoitureService.getVoitureById(id)` |
+| Ajout | `POST /voitures` | `VoitureService.addVoiture(v)` |
+| Modification | `PUT /voitures/:id` | `VoitureService.updateVoiture(v)` |
+| Suppression | `DELETE /voitures/:id` | `VoitureService.deleteVoiture(id)` |
+| Demandes d'essai | `GET / POST / PUT / DELETE /demandesEssai` | `DemandeService` |
+| Connexion, mot de passe | `GET /admins`, `GET` + `PUT /admins/:id` | `AuthService` |
 
-```bash
-npx json-server --watch db.json --port 3000
-```
+Chaque méthode renvoie un `Observable` ; l'opérateur `tap` met à jour le signal privé du
+service (`_voitures`, `_demandes`), exposé en lecture seule avec `asReadonly()`. Les composants
+s'abonnent avec `subscribe()`.
 
-Dans cette version Angular, les données sont conservées dans le stockage
-local (`localStorage`) sous les clés `sayara.voitures.v1`,
-`sayara.demandes.v1`, `sayara.admins.v1`, `sayara.session.v1` et
-`sayara.compare.v1`.
-
-Ces données sont gérées par le service `StoreService` (`src/app/services/store.service.ts`)
-sous forme de **signaux Angular** et sauvegardées automatiquement à chaque modification.
+**Site déployé (Vercel)** : il n'y a pas de serveur JSON en ligne. Le fichier `api/index.js`
+fournit les mêmes routes sur `/api/...` à partir de `db.json` ; les modifications faites en ligne
+restent en mémoire et sont réinitialisées quand le serveur redémarre.
 
 ---
 
@@ -144,19 +157,23 @@ technique exigée, où elle est mise en œuvre (chemins relatifs à `src/app/`).
 | Exigence du cahier des charges | Fichier(s) | Mise en œuvre |
 | --- | --- | --- |
 | Interfaces TypeScript Voiture / OptionVoiture / Admin / DemandeEssai | `models/models.ts` | Interfaces exactes, champs supplémentaires facultatifs |
-| Identifiant unique auto-généré | `utils/format.ts`, `services/store.service.ts` | `nextVoitureId`, format `V-2026-013` ; champ non modifiable |
-| État réactif / Signals | `services/store.service.ts` | `signal()`, `computed()` et `effect()` (sauvegarde automatique) |
-| Services de logique métier | `services/store.service.ts`, `services/toast.service.ts` | CRUD, demandes, authentification, mot de passe, notifications |
+| Identifiant unique auto-généré | `db.json` / serveur JSON | Généré par le serveur JSON lors du `POST` ; champ non modifiable |
+| Signals | services, pages | `signal()`, `computed()`, `effect()`, `linkedSignal()` (pagination du catalogue, sélection du comparateur) |
+| Services (`@Service`, `inject`) | `services/*.service.ts` | `VoitureService`, `DemandeService`, `AuthService`, `CompareService`, `ToastService` |
+| Accès serveur HTTP | `services/voiture.service.ts`, `demande.service.ts`, `auth.service.ts` | `HttpClient` (`get`, `post`, `put`, `delete`) + `pipe(tap(...))`, `provideHttpClient()` |
 | Composant parent → enfant (`input()`) | `pages/cars` → `components/car-card` | La liste passe chaque voiture à une carte enfant `[voiture]` |
 | Événement enfant → parent (`output()`) | `components/modal`, `components/logo` | `(closed)`, `(clicked)` |
-| Routes liste et détail | `app.routes.ts`, `pages/car-detail` | `/voitures` et `/voitures/:id` (`ActivatedRoute`) |
-| Routes imbriquées du back-office | `app.routes.ts`, `pages/admin/admin-layout` | `children` + `<router-outlet>` dans le layout admin, chargement à la demande |
+| Routes liste et détail | `app.routes.ts`, `pages/car-detail` | `/voitures` et `/voitures/:id` : `[routerLink]="['/voitures', v.id]"`, `ActivatedRoute` + `getVoitureById` |
+| Navigation par programmation | `pages/admin/login`, `pages/cars`, `admin-layout` | `router.navigate([...])` |
+| Routes imbriquées du back-office | `app.routes.ts`, `pages/admin/admin-layout` | `children` + `<router-outlet>` dans le layout admin |
 | AuthGuard | `guards/admin.guard.ts` | `CanActivateFn` : redirection vers `/admin/login` sans session |
 | Menu visiteur | `components/header` | `routerLink` + `routerLinkActive` |
 | Menu administrateur distinct | `pages/admin/admin-layout` | Tableau de bord, véhicules, demandes, mot de passe |
 | Pipes personnalisés | `pipes/format.pipes.ts` | `prix`, `dateFr`, `km`, `mensualite` |
 | Class binding `[class]` | ex. `components/car-card`, `pages/admin/admin-requests` | Classes selon l'état, la disponibilité, le statut, les filtres |
-| Formulaires validés | `pages/test-drive`, `pages/admin/admin-cars`, `pages/admin/login`, `pages/admin/admin-password` | `FormsModule` / `ngModel`, messages d'erreur par champ |
+| Signal Forms | `pages/test-drive`, `pages/admin/admin-cars`, `pages/admin/login`, `pages/admin/admin-password`, `pages/cars`, `components/footer` | `signal` (modèle) + `form()`, `[formRoot]`, `[formField]`, `(submit)`, `value.set()` |
+| Validation des Signal Forms | mêmes fichiers | `required`, `email`, `minLength`, `maxLength`, `min`, `max`, `pattern`, `applyEach` (options), `validate` (règles personnalisées) ; erreurs affichées si `invalid() && touched()`, bouton désactivé si `invalid()` |
+| Création dynamique de contrôles | `pages/admin/admin-cars` | Ajout / suppression de lignes d'options (`onAddOption()`), validées avec `applyEach` |
 | Recherche multicritère | `pages/cars` | Marque/modèle + prix maximum + filtres, aussi via l'URL (`?marque=BMW`) |
 | Comparateur 2 à 3 voitures | `pages/compare` | Trois emplacements, meilleur prix, modèle le plus récent |
 | Demande d'essai enregistrée | `pages/test-drive` | Validation, référence `D-1009`, visible dans l'admin |
@@ -184,10 +201,8 @@ git push -u origin ma-tache    # puis Pull Request + Merge sur GitHub
 
 ## 6. Limites assumées
 
-- **Pas de backend réseau actif** : le fichier `db.json` est fourni, mais la
-  persistance est locale au navigateur (`localStorage`). Pour une version avec
-  serveur, remplacer les méthodes de `StoreService` par des appels `HttpClient`
-  vers JSON Server, en conservant les mêmes opérations (GET, POST, PUT/PATCH, DELETE).
+- **Site en ligne** : sur Vercel, les données modifiées ne sont pas enregistrées durablement
+  (pas de serveur JSON en ligne). En local, tout est enregistré dans `db.json`.
 - Les photographies sont des images d'illustration issues de banques d'images
   libres ; elles ne correspondent pas toujours au modèle exact annoncé.
 - Les chiffres marketing (152 points, 15 ans, 1 240 livraisons) et les

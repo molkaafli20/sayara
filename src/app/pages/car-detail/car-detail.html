@@ -1,4 +1,6 @@
-@if (voiture(); as voiture) {
+@if (!loaded()) {
+  <div class="detail-page"></div>
+} @else if (voiture(); as voiture) {
   <div class="detail-page">
     <div class="shell">
       <div class="detail-breadcrumb">

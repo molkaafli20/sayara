@@ -1,41 +1,44 @@
 import { Component, DOCUMENT, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { form, FormField } from '@angular/forms/signals';
 import { LucideDynamicIcon } from '@lucide/angular';
 import { Modal } from '../../../components/modal/modal';
 import { HERO_IMAGE } from '../../../data/seed';
 import { DemandeEssai, StatutDemande } from '../../../models/models';
 import { FORMAT_PIPES } from '../../../pipes/format.pipes';
-import { StoreService } from '../../../services/store.service';
+import { DemandeService } from '../../../services/demande.service';
+import { ToastService } from '../../../services/toast.service';
+import { VoitureService } from '../../../services/voiture.service';
 
 const STATUTS: StatutDemande[] = ['en attente', 'confirmée', 'refusée'];
 
 /** Suivi des demandes d'essai : /admin/demandes */
 @Component({
   selector: 'app-admin-requests',
-  imports: [FormsModule, LucideDynamicIcon, Modal, ...FORMAT_PIPES],
+  imports: [FormField, LucideDynamicIcon, Modal, ...FORMAT_PIPES],
   templateUrl: './admin-requests.html',
 })
 export class AdminRequests {
-  private readonly store = inject(StoreService);
+  private readonly voitureService = inject(VoitureService);
+  private readonly demandeService = inject(DemandeService);
+  private readonly toast = inject(ToastService);
   private readonly document = inject(DOCUMENT);
 
   readonly statuts = STATUTS;
   readonly heroImage = HERO_IMAGE;
-  readonly voitures = this.store.voitures;
-  readonly demandes = this.store.demandes;
+  readonly voitures = this.voitureService.voitures;
+  readonly demandes = this.demandeService.demandes;
 
-  readonly search = signal('');
-  readonly filterStatut = signal('');
-  readonly filterVoiture = signal('');
+  /* ---------- Filtres du tableau (Signal Forms) ---------- */
+  readonly filtresModel = signal({ search: '', statut: '', voitureId: '' });
+  readonly filtresForm = form(this.filtresModel);
   readonly toDelete = signal<DemandeEssai | null>(null);
 
   /** Demandes filtrées, les plus récentes en premier (avec la voiture associée) */
   readonly filtered = computed(() => {
-    const needle = this.search().trim().toLowerCase();
-    const statut = this.filterStatut();
-    const voitureId = this.filterVoiture();
+    const { search, statut, voitureId } = this.filtresModel();
+    const needle = search.trim().toLowerCase();
     return [...this.demandes()]
-      .map((demande) => ({ demande, car: this.store.getVoiture(demande.voitureId) }))
+      .map((demande) => ({ demande, car: this.voitureService.findVoiture(demande.voitureId) }))
       .filter(({ demande, car }) => {
         const haystack =
           `${demande.nom} ${demande.telephone} ${demande.email ?? ''} ${demande.id} ${car?.marque ?? ''} ${car?.modele ?? ''}`.toLowerCase();
@@ -65,7 +68,7 @@ export class AdminRequests {
   readonly toDeleteModel = computed(() => {
     const demande = this.toDelete();
     if (!demande) return '';
-    return this.store.getVoiture(demande.voitureId)?.modele ?? demande.voitureId;
+    return this.voitureService.findVoiture(demande.voitureId)?.modele ?? demande.voitureId;
   });
 
   statusClass(statut: string): string {
@@ -77,7 +80,10 @@ export class AdminRequests {
   }
 
   changeStatus(demande: DemandeEssai, statut: StatutDemande): void {
-    this.store.updateDemandeStatut(demande.id, statut);
+    this.demandeService.updateStatut(demande, statut).subscribe({
+      next: () => this.toast.notify('Statut actualisé', `La demande ${demande.id} est maintenant « ${statut} ».`),
+      error: () => this.toast.serverError(),
+    });
   }
 
   onImageError(event: Event): void {
@@ -109,13 +115,16 @@ export class AdminRequests {
     link.click();
     this.document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    this.store.notify('Export généré', `${rows.length} demande(s) exportée(s) au format CSV.`);
+    this.toast.notify('Export généré', `${rows.length} demande(s) exportée(s) au format CSV.`);
   }
 
   confirmDelete(): void {
     const demande = this.toDelete();
     if (!demande) return;
-    this.store.deleteDemande(demande.id);
+    this.demandeService.deleteDemande(demande.id).subscribe({
+      next: () => this.toast.notify('Demande supprimée', `La demande ${demande.id} a été retirée.`, 'info'),
+      error: () => this.toast.serverError(),
+    });
     this.toDelete.set(null);
   }
 }

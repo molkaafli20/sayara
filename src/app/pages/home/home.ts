@@ -5,7 +5,8 @@ import { CarCard } from '../../components/car-card/car-card';
 import { BRANDS, CATEGORIES, EDITORIAL_NEW, EDITORIAL_USED, HERO_IMAGE, SHOWROOM_IMAGE } from '../../data/seed';
 import { RevealDirective } from '../../directives/reveal.directive';
 import { FORMAT_PIPES } from '../../pipes/format.pipes';
-import { StoreService } from '../../services/store.service';
+import { CompareService } from '../../services/compare.service';
+import { VoitureService } from '../../services/voiture.service';
 
 type Filtre = 'Toutes' | 'Neuve' | 'Occasion';
 
@@ -18,7 +19,8 @@ const HERO_FALLBACK =
   templateUrl: './home.html',
 })
 export class Home {
-  private readonly store = inject(StoreService);
+  private readonly voitureService = inject(VoitureService);
+  private readonly compareService = inject(CompareService);
 
   readonly heroImage = HERO_IMAGE;
   readonly editorialNew = EDITORIAL_NEW;
@@ -31,7 +33,7 @@ export class Home {
 
   /** Sélection du moment (6 voitures max, filtrées par état) */
   readonly selection = computed(() => {
-    const voitures = this.store.voitures();
+    const voitures = this.voitureService.voitures();
     const filter = this.filter();
     const base = filter === 'Toutes' ? voitures : voitures.filter((v) => v.etat === filter);
     return base.slice(0, 6);
@@ -39,14 +41,14 @@ export class Home {
 
   /** 4 dernières arrivées au showroom */
   readonly latest = computed(() =>
-    [...this.store.voitures()]
+    [...this.voitureService.voitures()]
       .sort((a, b) => new Date(b.dateArrivage).getTime() - new Date(a.dateArrivage).getTime())
       .slice(0, 4),
   );
 
   /** Catégories du catalogue, illustrées par une voiture réelle de la catégorie */
   readonly categoryTiles = computed(() => {
-    const voitures = this.store.voitures();
+    const voitures = this.voitureService.voitures();
     return CATEGORIES.map((name) => {
       const inCategory = voitures.filter((v) => v.categorie === name);
       return {
@@ -67,7 +69,7 @@ export class Home {
 
   readonly featuredCompared = computed(() => {
     const car = this.featured();
-    return !!car && this.store.compareIds().includes(car.id);
+    return !!car && this.compareService.ids().includes(car.id);
   });
 
   filterLabel(item: Filtre): string {
@@ -87,25 +89,9 @@ export class Home {
   /** Même comportement que le bouton « comparer » des cartes voiture */
   toggleCompareFeatured(): void {
     const voiture = this.featured();
-    if (!voiture) return;
-    const countBefore = this.store.compareIds().length;
-    const result = this.store.toggleCompare(voiture.id);
-    if (result === 'added') {
-      this.store.notify(
-        'Ajoutée au comparateur',
-        `${voiture.marque} ${voiture.modele} · ${countBefore + 1}/3 véhicule(s).`,
-        'success',
-      );
-    } else if (result === 'removed') {
-      this.store.notify('Retirée du comparateur', `${voiture.marque} ${voiture.modele} a été retirée.`, 'info');
-    } else {
-      this.store.notify(
-        'Comparateur complet',
-        'Vous pouvez comparer 3 véhicules maximum. Retirez-en un pour continuer.',
-        'error',
-      );
-    }
+    if (voiture) this.compareService.toggleVoiture(voiture);
   }
+
 
   onHeroError(event: Event): void {
     (event.target as HTMLImageElement).src = HERO_FALLBACK;

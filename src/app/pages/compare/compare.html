@@ -33,12 +33,15 @@
           <select
             [id]="'compare-slot-' + index"
             class="select"
-            [ngModel]="slots()[index]"
-            (ngModelChange)="updateSlot(index, $event)"
+            (change)="updateSlot(index, $any($event.target).value)"
           >
             <option value="">Sélectionner une voiture</option>
             @for (voiture of voitures(); track voiture.id) {
-              <option [value]="voiture.id" [disabled]="isTakenElsewhere(voiture.id, index)">
+              <option
+                [value]="voiture.id"
+                [selected]="slots()[index] === voiture.id"
+                [disabled]="isTakenElsewhere(voiture.id, index)"
+              >
                 {{ voiture.marque }} {{ voiture.modele }} — {{ voiture.prix | prix }}
               </option>
             }

@@ -1,7 +1,8 @@
 import { Component, DOCUMENT, afterNextRender, effect, inject, signal } from '@angular/core';
 import { IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
-import { StoreService } from '../../services/store.service';
+import { AuthService } from '../../services/auth.service';
+import { CompareService } from '../../services/compare.service';
 import { currentPath } from '../../utils/current-path';
 import { Logo } from '../logo/logo';
 
@@ -34,7 +35,8 @@ const SUBSET: IsActiveMatchOptions = { ...EXACT, paths: 'subset' };
   },
 })
 export class Header {
-  protected readonly store = inject(StoreService);
+  protected readonly auth = inject(AuthService);
+  protected readonly compareService = inject(CompareService);
   private readonly document = inject(DOCUMENT);
 
   readonly links = LINKS;
@@ -67,6 +69,6 @@ export class Header {
   }
 
   adminLink(): string {
-    return this.store.isAdmin() ? '/admin/dashboard' : '/admin/login';
+    return this.auth.isAdmin() ? '/admin/dashboard' : '/admin/login';
   }
 }

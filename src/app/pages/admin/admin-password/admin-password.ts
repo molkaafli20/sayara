@@ -1,91 +1,86 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { form, FormField, FormRoot, minLength, pattern, required, validate } from '@angular/forms/signals';
 import { LucideDynamicIcon } from '@lucide/angular';
-import { Modal } from '../../../components/modal/modal';
-import { StoreService } from '../../../services/store.service';
+import { AuthService } from '../../../services/auth.service';
+import { ToastService } from '../../../services/toast.service';
 
-interface PasswordErrors {
-  current?: string;
-  next?: string;
-  confirm?: string;
-  form?: string;
+/** Modèle de données du formulaire de changement de mot de passe */
+interface PasswordForm {
+  current: string;
+  next: string;
+  confirm: string;
 }
+
+const emptyPassword = (): PasswordForm => ({ current: '', next: '', confirm: '' });
 
 /** Changement du mot de passe administrateur : /admin/password */
 @Component({
   selector: 'app-admin-password',
-  imports: [FormsModule, LucideDynamicIcon, Modal],
+  imports: [FormRoot, FormField, LucideDynamicIcon],
   templateUrl: './admin-password.html',
 })
 export class AdminPassword {
-  protected readonly store = inject(StoreService);
+  protected readonly auth = inject(AuthService);
+  private readonly toast = inject(ToastService);
 
-  readonly current = signal('');
-  readonly next = signal('');
-  readonly confirm = signal('');
+  /* ---------- Formulaire (Signal Forms) ---------- */
+  readonly passwordModel = signal<PasswordForm>(emptyPassword());
+  readonly passwordForm = form(this.passwordModel, (path) => {
+    required(path.current, { message: 'Saisissez votre mot de passe actuel.' });
+    required(path.next, { message: 'Saisissez le nouveau mot de passe.' });
+    minLength(path.next, 8, { message: 'Le nouveau mot de passe doit contenir au moins 8 caractères.' });
+    pattern(path.next, /^(?=.*[A-Za-z])(?=.*\d).+$/, { message: 'Utilisez au moins une lettre et un chiffre.' });
+    required(path.confirm, { message: 'Confirmez le nouveau mot de passe.' });
+    // Règle personnalisée : la confirmation doit être identique au nouveau mot de passe
+    validate(path.confirm, ({ value, valueOf }) =>
+      value() && value() !== valueOf(path.next)
+        ? { kind: 'confirmation', message: 'Les deux mots de passe ne correspondent pas.' }
+        : undefined,
+    );
+  });
+
   readonly show = signal(false);
-  readonly errors = signal<PasswordErrors>({});
+  readonly formError = signal('');
   readonly success = signal('');
-  readonly resetOpen = signal(false);
 
   /** Règles affichées en direct à droite du formulaire */
   readonly rules = computed(() => {
-    const next = this.next();
+    const { next, confirm } = this.passwordModel();
     return [
       { valid: next.length >= 8, label: 'Au moins 8 caractères' },
       { valid: /[A-Za-z]/.test(next), label: 'Au moins une lettre' },
       { valid: /\d/.test(next), label: 'Au moins un chiffre' },
-      { valid: next.length > 0 && next === this.confirm(), label: 'La confirmation correspond' },
+      { valid: next.length > 0 && next === confirm, label: 'La confirmation correspond' },
     ];
   });
 
-  onChange(field: 'current' | 'next' | 'confirm', value: string): void {
-    this[field].set(value);
-    this.errors.update((previous) => ({ ...previous, [field]: undefined, form: undefined }));
+  onSubmit(): void {
+    const { current, next } = this.passwordModel();
+    this.formError.set('');
     this.success.set('');
+    this.auth.changePassword(current, next).subscribe({
+      next: () => {
+        this.resetForm();
+        this.success.set('Mot de passe modifié avec succès.');
+        this.toast.notify('Mot de passe modifié', 'Votre nouveau mot de passe est actif.');
+      },
+      error: (error: unknown) => {
+        this.formError.set(
+          error instanceof Error && !('status' in error)
+            ? error.message
+            : 'Serveur indisponible : vérifiez que le serveur JSON est lancé.',
+        );
+      },
+    });
   }
 
-  onSubmit(): void {
-    const current = this.current();
-    const next = this.next();
-    const confirm = this.confirm();
-    const nextErrors: PasswordErrors = {};
-    if (!current) nextErrors.current = 'Saisissez votre mot de passe actuel.';
-    if (next.length < 8) nextErrors.next = 'Le nouveau mot de passe doit contenir au moins 8 caractères.';
-    else if (!/[A-Za-z]/.test(next) || !/\d/.test(next)) {
-      nextErrors.next = 'Utilisez au moins une lettre et un chiffre.';
-    }
-    if (!confirm) nextErrors.confirm = 'Confirmez le nouveau mot de passe.';
-    else if (next !== confirm) nextErrors.confirm = 'Les deux mots de passe ne correspondent pas.';
-    this.errors.set(nextErrors);
-    this.success.set('');
-    if (Object.keys(nextErrors).length > 0) return;
-
-    const result = this.store.changePassword(current, next);
-    if (!result.ok) {
-      this.errors.set({
-        form: result.message,
-        current: result.message.includes('actuel') ? result.message : undefined,
-      });
-      return;
-    }
-    this.current.set('');
-    this.next.set('');
-    this.confirm.set('');
-    this.success.set(result.message);
+  resetForm(): void {
+    this.passwordModel.set(emptyPassword());
   }
 
   cancel(): void {
-    this.current.set('');
-    this.next.set('');
-    this.confirm.set('');
-    this.errors.set({});
+    this.resetForm();
+    this.formError.set('');
     this.success.set('');
-  }
-
-  restoreDemo(): void {
-    this.store.resetDemo();
-    this.resetOpen.set(false);
-    this.store.notify('Données restaurées', 'Le catalogue de démonstration est de nouveau en place.', 'success');
   }
 }
