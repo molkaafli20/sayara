@@ -1,4 +1,4 @@
-import { Component, DOCUMENT, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { LucideDynamicIcon } from '@lucide/angular';
 import { Modal } from '../../../components/modal/modal';
@@ -21,7 +21,6 @@ export class AdminRequests {
   private readonly voitureService = inject(VoitureService);
   private readonly demandeService = inject(DemandeService);
   private readonly toast = inject(ToastService);
-  private readonly document = inject(DOCUMENT);
 
   readonly statuts = STATUTS;
   readonly heroImage = HERO_IMAGE;
@@ -88,34 +87,6 @@ export class AdminRequests {
 
   onImageError(event: Event): void {
     (event.target as HTMLImageElement).src = HERO_IMAGE;
-  }
-
-  /** Télécharge les demandes affichées au format CSV (compatible Excel) */
-  exportCsv(): void {
-    const header = ['ID', 'Voiture', 'Nom', 'Téléphone', 'Email', 'Date souhaitée', 'Statut', 'Message'];
-    const rows = this.filtered().map(({ demande, car }) => [
-      demande.id,
-      car ? `${car.marque} ${car.modele}` : demande.voitureId,
-      demande.nom,
-      demande.telephone,
-      demande.email ?? '',
-      demande.dateSouhaitee,
-      demande.statut,
-      demande.message ?? '',
-    ]);
-    const csv = [header, ...rows]
-      .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(';'))
-      .join('\n');
-    const blob = new Blob([`﻿${csv}`], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = this.document.createElement('a');
-    link.href = url;
-    link.download = 'sayara-demandes-essai.csv';
-    this.document.body.appendChild(link);
-    link.click();
-    this.document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    this.toast.notify('Export généré', `${rows.length} demande(s) exportée(s) au format CSV.`);
   }
 
   confirmDelete(): void {

@@ -547,7 +547,7 @@
       "telephone": "+216 22 145 890",
       "email": "youssef.benali@email.tn",
       "dateSouhaitee": "2026-03-14",
-      "statut": "en attente",
+      "statut": "confirmée",
       "message": "Je souhaiterais essayer le véhicule samedi matin, si possible.",
       "createdAt": "2026-03-06T09:24:00.000Z"
     },
@@ -621,6 +621,26 @@
       "dateSouhaitee": "2026-03-16",
       "statut": "en attente",
       "createdAt": "2026-02-28T17:42:00.000Z"
+    },
+    {
+      "voitureId": "V-2026-001",
+      "nom": "molka afli",
+      "telephone": "21738723",
+      "email": "molka.afli20@gmail.com",
+      "dateSouhaitee": "2026-11-29",
+      "statut": "en attente",
+      "createdAt": "2026-11-24T13:17:08.731Z",
+      "id": "GTgE8Y90Mco"
+    },
+    {
+      "voitureId": "V-2026-002",
+      "nom": "molka afli",
+      "telephone": "00000000",
+      "email": "molka.afli20@gmail.com",
+      "dateSouhaitee": "2027-02-01",
+      "statut": "en attente",
+      "createdAt": "2026-11-25T20:10:10.337Z",
+      "id": "eJ7QdSkswwU"
     }
   ],
   "admins": [
@@ -629,5 +649,6 @@
       "email": "admin@sayara.tn",
       "motDePasse": "Sayara2026"
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }

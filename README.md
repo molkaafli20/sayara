@@ -26,7 +26,7 @@ Vérification du serveur : http://localhost:3000/voitures
 
 Autres commandes : `ng build` (build de production, dossier `dist/`), `ng test` (tests unitaires).
 
-### Compte administrateur de démonstration
+### Compte administrateur
 
 | Champ | Valeur |
 | --- | --- |
@@ -34,8 +34,8 @@ Autres commandes : `ng build` (build de production, dossier `dist/`), `ng test` 
 | Mot de passe | `Sayara2026` |
 
 Le mot de passe peut être modifié depuis **Administration → Mot de passe** (il est
-enregistré dans la collection `admins` de `db.json`). Le bouton « Pré-remplir » de la page
-de connexion facilite la démonstration.
+enregistré dans la collection `admins` de `db.json`). Les identifiants se saisissent
+manuellement sur la page de connexion.
 
 ### Routes (`src/app/app.routes.ts`)
 
@@ -86,7 +86,7 @@ Tous les styles sont dans `src/styles.css` (globaux).
 - **Voitures populaires**, **dernières arrivées**, **voitures neuves et
   d'occasion**, **marques automobiles** (bandeau défilant), **pourquoi choisir
   SAYARA.TN ?**, **statistiques du showroom**, témoignage et **footer
-  professionnel** avec newsletter validée.
+  professionnel**.
 - **Catalogue** : recherche combinable marque/modèle + prix maximum, filtres
   état, marque, carburant et carrosserie, tri, pagination, chips de filtres
   actifs et états vides utiles.
@@ -113,14 +113,12 @@ Tous les styles sont dans `src/styles.css` (globaux).
 - Gestion dynamique des options (nom, prix, inclus).
 - Recherche et filtres du catalogue dans le back-office.
 - **Demandes d'essai** : liste, recherche, filtre par statut et par véhicule,
-  modification du statut (en attente / confirmée / refusée), suppression,
-  export CSV.
+  modification du statut (en attente / confirmée / refusée), suppression.
 - **Tableau de bord** : nombre de véhicules, demandes reçues, marques
   représentées, disponibilité, histogramme des véhicules par marque, modèles
   les plus demandés et répartition des statuts des demandes.
 - **Changement de mot de passe** avec vérification de l'ancien, règles de
   robustesse et confirmation.
-- Restauration des données de démonstration (sans écraser le mot de passe).
 
 ---
 
@@ -178,7 +176,7 @@ technique exigée, où elle est mise en œuvre (chemins relatifs à `src/app/`).
 | Comparateur 2 à 3 voitures | `pages/compare` | Trois emplacements, meilleur prix, modèle le plus récent |
 | Demande d'essai enregistrée | `pages/test-drive` | Validation, référence `D-1009`, visible dans l'admin |
 | CRUD véhicules + recherche admin | `pages/admin/admin-cars` | Ajout, modification, suppression confirmée (`Modal`) |
-| Gestion des demandes | `pages/admin/admin-requests` | Recherche, filtres, statut, suppression, export CSV |
+| Gestion des demandes | `pages/admin/admin-requests` | Recherche, filtres, statut, suppression |
 | Tableau de bord | `pages/admin/dashboard` | KPI, véhicules par marque, modèles demandés |
 | Messages de succès / erreur | `components/toasts`, `services/toast.service.ts` | Notifications sur toutes les actions |
 | Responsive | `src/styles.css` | Desktop, tablette et mobile, menu mobile, tableaux défilants |

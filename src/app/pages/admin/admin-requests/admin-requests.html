@@ -8,10 +8,6 @@
     <span class="admin-date">
       <svg lucideIcon="clipboard-list" [size]="13" [strokeWidth]="1.6"></svg> {{ counts().total }} demande(s)
     </span>
-    <button type="button" class="btn btn-outline btn-sm" (click)="exportCsv()" [disabled]="filtered().length === 0">
-      <svg lucideIcon="download" [size]="12" [strokeWidth]="1.6"></svg>
-      Exporter CSV
-    </button>
   </div>
 </div>
 

@@ -61,11 +61,4 @@ export class Login {
       },
     });
   }
-
-  /** Remplit le formulaire avec le compte de démonstration (mise à jour des champs avec value.set) */
-  fillDemo(): void {
-    this.loginForm.email().value.set('admin@sayara.tn');
-    this.loginForm.motDePasse().value.set('Sayara2026');
-    this.formError.set('');
-  }
 }
